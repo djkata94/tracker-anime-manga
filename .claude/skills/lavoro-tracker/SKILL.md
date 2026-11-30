@@ -77,6 +77,14 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   PC `{esce:500, daQuando:500, entra:500, attesa:700}` (prima finisce il risucchio, poi esce
   la nuova), telefono `{esce:340, daQuando:240, entra:360, attesa:700}`. Non cambiarli senza
   chiederglielo.
+- **Pagina di accesso comune a tutti i progetti personali** (Richiesta 69, scelta del 30/11/2026):
+  pannello viola a sinistra (logo, titolo, tre punti veri su cosa fa il sito, filigrana), riquadro
+  di vetro con email e password a destra; su telefono uno sopra l'altro. Sito solo scuro: niente
+  sole/luna. `#loginOverlay` resta il contenitore mostrato da `config-auth.js` con
+  `style.display`; la pagina è il figlio `.accesso` e gli id del modulo non cambiano. Classi
+  `accesso-*`, colori nelle variabili `--accesso-*`: lo stesso blocco CSS è in tutti i progetti,
+  quindi un cambio di schema va fatto ovunque. Per vederla in locale senza login, avvia il server
+  su una porta diversa dalla solita: l'altra origine non ha sessione e mostra l'accesso.
 
 ## 4b. Fonti esterne
 

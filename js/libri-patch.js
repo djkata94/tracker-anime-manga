@@ -1154,6 +1154,10 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.2.1', titolo: 'Nuova pagina di accesso', data: '30/11/2026', punti: [
+                'La pagina di accesso è divisa in due: a sinistra un pannello viola con cosa trovi nel tracker, a destra email e password.',
+                'È la stessa pagina di accesso di tutti i tuoi siti personali, ognuno con i suoi colori. Sul telefono il pannello sta sopra e l\'accesso sotto.'
+            ] },
             { v: '1.2.0', titolo: 'Dove guardare serie e film', data: '17/11/2026', punti: [
                 'Sotto il titolo di ogni serie TV e di ogni film vedi su quale piattaforma si trova oggi in Italia (Netflix, Prime Video, Disney+...), con il logo.',
                 'Nuovo filtro "Tutte le piattaforme" in Serie TV e Cinema: scegli una piattaforma e vedi solo quello che c\'è lì, oppure i titoli che non sono su nessuna.',
