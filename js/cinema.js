@@ -955,7 +955,7 @@ function formattaDataCinemaISO_(valoreGrezzo) {
                     <label>Titolo del film *</label>
                     <div style="display:flex; gap:6px;">
                         <input type="search" id="inpTitoloCinema" required style="flex:1;" placeholder="Es. Dune: Parte Due">
-                        <button type="button" class="btn btn-cinema" style="padding:0 12px; white-space:nowrap;" onclick="cercaCandidatiCinema()">🔎 Cerca su TMDB</button>
+                        <button type="button" class="btn btn-cinema" style="padding:0 12px; white-space:nowrap;" onclick="cercaCandidatiCinema()" title="Cerca locandina, trama, generi e data di uscita su TMDB">🔎 Cerca</button>
                     </div>
                     <small style="color: var(--text-muted); display:block; margin-top:4px;">
                         Cerca il film per recuperare automaticamente locandina e data di uscita nelle sale italiane, oppure inserisci il titolo e salva manualmente.
