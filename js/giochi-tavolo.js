@@ -115,6 +115,35 @@ function titoloBaseGioco_(item) {
     return item.baseTitolo || '';
 }
 
+// Filtri Giocatori, Durata ed Età (Richiesta 72), nel senso "si può giocare
+// così" scelto dall'owner. Un gioco senza quel dato non passa il filtro attivo.
+//  - Giocatori N: N è tra il minimo e il massimo del gioco ("7" = 7 o più);
+//  - Durata X: la partita più breve dura al massimo X minuti ("oltre": la
+//    partita più lunga supera le 2 ore);
+//  - Età N: l'età minima del gioco è N o meno.
+function passaFiltriNumericiGiochi_(item) {
+    const giocatori = document.getElementById('filterGiocatoriGiochi').value;
+    if (giocatori !== 'all') {
+        const n = parseInt(giocatori, 10);
+        const min = item.giocMin || item.giocMax;
+        const max = item.giocMax || item.giocMin;
+        if (!min || !max) return false;
+        if (n >= 7 ? max < 7 : (n < min || n > max)) return false;
+    }
+    const durata = document.getElementById('filterDurataGiochi').value;
+    if (durata !== 'all') {
+        const corta = item.durMin || item.durMax;
+        const lunga = item.durMax || item.durMin;
+        if (!corta) return false;
+        if (durata === 'oltre' ? lunga <= 120 : corta > parseInt(durata, 10)) return false;
+    }
+    const eta = document.getElementById('filterEtaGiochi').value;
+    if (eta !== 'all') {
+        if (!item.eta || item.eta > parseInt(eta, 10)) return false;
+    }
+    return true;
+}
+
 function renderListGiochi() {
     const tbody = document.getElementById('giochiTableBody');
     if (!tbody) return;
@@ -133,7 +162,7 @@ function renderListGiochi() {
             titoloBaseGioco_(item).toLowerCase().includes(termine);
         const matchesTipo = currentFilterTipoGiochi === 'all' || item.tipo === currentFilterTipoGiochi;
         const matchesStato = currentFilterStatoGiochi === 'all' || item.stato === currentFilterStatoGiochi;
-        return matchesSearch && matchesTipo && matchesStato;
+        return matchesSearch && matchesTipo && matchesStato && passaFiltriNumericiGiochi_(item);
     });
 
     // "Giochi con le loro espansioni": ogni espansione subito sotto il suo
@@ -213,6 +242,9 @@ function resetFiltriGiochi() {
     currentFilterStatoGiochi = 'all';
     document.getElementById('searchInpGiochi').value = '';
     document.getElementById('sortSelGiochi').value = 'gruppi';
+    ['filterGiocatoriGiochi', 'filterDurataGiochi', 'filterEtaGiochi'].forEach(function(id) {
+        document.getElementById(id).value = 'all';
+    });
     ['filterGroupTipoGiochi', 'filterGroupStatoGiochi'].forEach(function(groupId) {
         const group = document.getElementById(groupId);
         if (!group) return;
@@ -226,6 +258,9 @@ function resetFiltriGiochi() {
 
 document.getElementById('searchInpGiochi').oninput = function(e) { currentSearchGiochi = e.target.value; renderListGiochi(); };
 document.getElementById('sortSelGiochi').onchange = renderListGiochi;
+['filterGiocatoriGiochi', 'filterDurataGiochi', 'filterEtaGiochi'].forEach(function(id) {
+    document.getElementById(id).onchange = renderListGiochi;
+});
 document.getElementById('btnResetFiltriGiochi').onclick = resetFiltriGiochi;
 [['filterGroupTipoGiochi', 'data-tipo'], ['filterGroupStatoGiochi', 'data-stato']].forEach(function(coppia) {
     document.querySelectorAll('#' + coppia[0] + ' .filter-btn').forEach(function(btn) {

@@ -666,6 +666,35 @@
                 <button class="filter-btn" data-stato="Prestato">Prestato</button>
             </div>
 
+            <!-- "si può giocare così" (Richiesta 72): in N giocatori, finibile entro X minuti, adatto a N anni -->
+            <select id="filterGiocatoriGiochi" title="Giochi a cui si può giocare in questo numero di giocatori">
+                <option value="all">👥 Qualsiasi n. di giocatori</option>
+                <option value="1">1 giocatore</option>
+                <option value="2">2 giocatori</option>
+                <option value="3">3 giocatori</option>
+                <option value="4">4 giocatori</option>
+                <option value="5">5 giocatori</option>
+                <option value="6">6 giocatori</option>
+                <option value="7">7 o più giocatori</option>
+            </select>
+            <select id="filterDurataGiochi" title="Giochi che si possono finire in questo tempo">
+                <option value="all">⏱️ Qualsiasi durata</option>
+                <option value="30">Fino a 30 minuti</option>
+                <option value="60">Fino a 1 ora</option>
+                <option value="90">Fino a 1 ora e mezza</option>
+                <option value="120">Fino a 2 ore</option>
+                <option value="oltre">Oltre 2 ore</option>
+            </select>
+            <select id="filterEtaGiochi" title="Giochi adatti a questa età (età minima uguale o più bassa)">
+                <option value="all">🔞 Qualsiasi età</option>
+                <option value="6">Adatto a 6 anni</option>
+                <option value="8">Adatto a 8 anni</option>
+                <option value="10">Adatto a 10 anni</option>
+                <option value="12">Adatto a 12 anni</option>
+                <option value="14">Adatto a 14 anni</option>
+                <option value="16">Adatto a 16 anni</option>
+            </select>
+
             <button type="button" id="btnResetFiltriGiochi" class="btn-reset-filters">↺ Reset Filtri</button>
             <span id="countGiochi" class="filter-count"></span>
             <a class="powered-bgg" href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer" title="Dati e copertine da BoardGameGeek">
@@ -1453,7 +1482,7 @@
     <script src="js/manga.js?v=d8cfcd01"></script>
     <script src="js/libri-patch.js?v=9b89e435"></script>
     <script src="js/cinema.js?v=96dcb039"></script>
-    <script src="js/giochi-tavolo.js?v=6c9aafe5"></script>
+    <script src="js/giochi-tavolo.js?v=dfe1fa9f"></script>
     <script src="js/main.js?v=549b1290"></script>
     <script src="js/config-auth.js?v=c13d8afc"></script>
 

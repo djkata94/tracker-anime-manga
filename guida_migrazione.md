@@ -2297,3 +2297,13 @@ Richiesta dell'owner del 28/11/2026: una sezione "Giochi da Tavolo" visibile **s
 Richiesta dell'owner del 01/12/2026: i bottoni che cercano i dati con le API avevano nomi diversi da sezione a sezione ("🔎 AniList" in Anime e Manga, "🔎 TMDB" in Serie TV, "🔎 Cerca su TMDB" in Cinema, "🔎 Cerca" in Libri e Giochi da Tavolo). Ora sono tutti **"🔎 Cerca"**; la fonte resta scritta nel suggerimento che compare passando sopra al bottone (aggiunto anche a quello del Cinema).
 - `index.html`: bottoni di Serie TV, Anime e Manga. `js/cinema.js`: bottone del modulo Nuovo Film. Classi e colori invariati; "Salva senza TMDB" del Cinema non è una ricerca ed è rimasto.
 - Prova in locale (PC): tutti e 6 i bottoni di ricerca con la scritta "🔎 Cerca", modulo Nuovo Film aperto.
+
+## Richiesta 72 — Giochi da Tavolo: filtri Giocatori, Durata ed Età (nessuna patch notes: ritocco minore)
+Richiesta dell'owner del 01/12/2026 (per Yuri): filtri per giocatori, durata, età e stato. Lo stato aveva già i suoi bottoni (Tutti / Posseduto / Da comprare / Prestato) e resta così.
+**Scelte dell'owner**: tre menu a tendina nuovi; significato "si può giocare così":
+- Giocatori N (1-6, "7 o più"): N è tra il minimo e il massimo del gioco;
+- Durata "fino a X" (30', 1 ora, 1 ora e mezza, 2 ore): la partita più breve dura al massimo X; "Oltre 2 ore": la partita più lunga supera le 2 ore;
+- Età "adatto a N anni" (6-16): età minima del gioco uguale o più bassa.
+Un gioco senza quel dato non passa il filtro attivo. ↺ Reset Filtri azzera anche i tre menu.
+- `index.html`: menu `filterGiocatoriGiochi`, `filterDurataGiochi`, `filterEtaGiochi`. `js/giochi-tavolo.js`: `passaFiltriNumericiGiochi_`, ascoltatori e reset. Sul telefono i menu sono a tutta riga come gli altri filtri.
+- Prova in locale con 5 giochi di prova (Catan, Ticket to Ride, Dixit, Gloomhaven, uno senza dati): ogni filtro da solo e combinati danno i giochi attesi; reset; PC e telefono 375.
