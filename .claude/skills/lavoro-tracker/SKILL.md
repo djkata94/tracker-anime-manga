@@ -10,12 +10,17 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 
 ## Il progetto in breve
 
-- Sito statico senza build: `index.html`, `css/style.css` e 8 file JS caricati in quest'ordine:
-  `state-ui`, `anime-all`, `serie-tv`, `manga`, `libri-patch`, `cinema`, `main`, `config-auth`.
+- Sito statico senza build: `index.html`, `css/style.css` e 9 file JS caricati in quest'ordine:
+  `state-ui`, `anime-all`, `serie-tv`, `manga`, `libri-patch`, `cinema`, `giochi-tavolo`, `main`,
+  `config-auth`.
+- Due account: l'owner (`OWNER_USER_ID`) e Yuri (`YURI_USER_ID`, in `config-auth.js`). Cose
+  visibili a uno solo (pulsante Drive per l'owner, sezione 🎲 Giochi da Tavolo per Yuri) si
+  mostrano o nascondono in `mostraApp_`: è solo estetica, i dati li protegge la RLS.
 - Online: https://djkata94.github.io/tracker-anime-manga/ (GitHub Pages dal ramo `main`,
   repo pubblica `djkata94/tracker-anime-manga`). **Un push su main va subito online.**
 - Backend Supabase, ref `jcclzcyezqbhmxptlnoo`. RLS "solo le proprie righe" su tutte le tabelle.
-  Edge Function: `tmdb-proxy`, `hardcover-proxy`, `tracker-feed` (in `supabase/functions/`).
+  Edge Function: `tmdb-proxy`, `hardcover-proxy`, `tracker-feed`, `bgg-proxy` (in
+  `supabase/functions/`, tranne `hardcover-proxy`).
 - `tracker-feed` (per la Dashboard personale, sola lettura, token `X-Feed-Token`) ha due usi: il
   riassunto (senza parametri) e la **scheda di un'opera** (`?tipo=anime|serie|manga|film|libro&titolo=`,
   `detail.ts`), che la Dashboard chiede solo al clic e mostra nella sua scheda laterale. La scheda
@@ -121,6 +126,12 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   Per riconoscere un film già posseduto servono titolo **e** anno.
 - **Suggerimenti 💡 sempre ordinati per voto decrescente** (regola di Gabriele del 17/11/2026,
   Richiesta 63): usare `ordinaPerVotoSugg_` anche per serie TV, film e ogni sezione futura.
+- Giochi da tavolo (Richiesta 70): BoardGameGeek XML API2 tramite `bgg-proxy`, con il token nel
+  secret `BGG_TOKEN` (applicazione non commerciale registrata dall'owner). Il token lo maneggia
+  solo l'owner: non chiederlo in chat. Termini BGG: chiamate solo dal server, dati salvati e non
+  modificati, logo "Powered by BGG" con link (è nella barra dei filtri della sezione). Dominio
+  `boardgamegeek.com` senza www. BGG non dice la lingua dei nomi alternativi: il titolo italiano
+  lo sceglie Yuri. La copertina arriva solo da BGG (Yuri non vuole metterla a mano).
 - Niente bandierine emoji (🇮🇹): su Windows compaiono come lettere ("IT").
 - Nelle prove senza login il sito, finito il caricamento, svuota le liste (`mangaList = []`):
   assegnare i dati finti dopo qualche secondo, altrimenti i risultati sono falsati.

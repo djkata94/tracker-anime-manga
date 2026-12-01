@@ -19,6 +19,8 @@ function switchViewOra_(viewName) {
             var wsrSwitch = document.getElementById('widgetInCorsoSearchResults');
             if (wsrSwitch) wsrSwitch.style.display = 'none';
             document.getElementById('serietvView').style.display = 'none';
+            const giochiViewSwitch = document.getElementById('giochiView');
+            if (giochiViewSwitch) giochiViewSwitch.style.display = 'none';
 
             // Chiudi eventuali filtri fluttuanti aperti cambiando pagina
             document.getElementById('dropdownGenresAnime').classList.remove('active');
@@ -58,6 +60,11 @@ function switchViewOra_(viewName) {
                 document.getElementById('cinemaView').style.display = 'block';
                 document.getElementById('nav-cinema').classList.add('active-view');
                 caricaDatiCinema();
+            } else if (viewName === 'giochi') {
+                // 🎲 Giochi da Tavolo (Richiesta 70): solo per Yuri
+                document.getElementById('giochiView').style.display = 'block';
+                document.getElementById('nav-giochi').classList.add('active-view');
+                caricaDatiGiochi();
             }
         }
 

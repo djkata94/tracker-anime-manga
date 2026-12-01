@@ -1154,6 +1154,11 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.2.2', titolo: 'Giochi da tavolo', data: '01/12/2026', punti: [
+                'Nuova sezione 🎲 Giochi da Tavolo, visibile solo all\'account di Yuri: la trovi nella barra e tra i riquadri della Home.',
+                'Scrivi il nome del gioco e premi 🔎 Cerca: da BoardGameGeek arrivano copertina, numero di giocatori, durata ed età. Puoi scegliere il nome italiano tra quelli proposti.',
+                'Ogni gioco ha uno stato (Posseduto, Da comprare, Prestato). Le espansioni sono righe a parte, sotto il loro gioco base, con il filtro Giochi / Espansioni.'
+            ] },
             { v: '1.2.1', titolo: 'Nuova pagina di accesso', data: '30/11/2026', punti: [
                 'La pagina di accesso è divisa in due: a sinistra un pannello viola con cosa trovi nel tracker, a destra email e password.',
                 'È la stessa pagina di accesso di tutti i tuoi siti personali, ognuno con i suoi colori. Sul telefono il pannello sta sopra e l\'accesso sotto.'

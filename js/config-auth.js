@@ -16,6 +16,11 @@
         // la vera protezione dei dati resta la RLS, questo è solo estetico.
         const OWNER_USER_ID = 'c2fcedfa-a2ff-4112-a0e1-7ed9f2053e34';
 
+        // Yuri (secondo account): solo lui vede la sezione 🎲 Giochi da Tavolo
+        // (Richiesta 70). Anche questo è solo estetico: la tabella giochi_tavolo
+        // ha la RLS "solo le proprie righe" come tutte le altre.
+        const YURI_USER_ID = 'b3f56ab6-7836-4c46-9f26-c54af789b40e';
+
         // --- Ritentativo automatico delle chiamate di rete -------------------
         // Su iPhone/iPad Safari chiude senza preavviso le connessioni che tiene
         // aperte verso Supabase (pagina rimasta in background, schermo spento,
@@ -89,6 +94,17 @@
                 const isOwner = !!(session && session.user && session.user.id === OWNER_USER_ID);
                 driveBtnEl.style.display = isOwner ? '' : 'none';
             }
+            const isYuri = !!(session && session.user && session.user.id === YURI_USER_ID);
+            ['nav-giochi', 'catTileGiochi'].forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) el.style.display = isYuri ? '' : 'none';
+            });
+            // un'icona e un riquadro in più: la barra del telefono e la griglia
+            // dei cataloghi si allargano (css "GIOCHI DA TAVOLO")
+            const navbarEl = document.getElementById('navbar');
+            if (navbarEl) navbarEl.classList.toggle('con-giochi', isYuri);
+            const catalogoEl = document.querySelector('#homeView .bento-cataloghi');
+            if (catalogoEl) catalogoEl.classList.toggle('con-giochi', isYuri);
             // Ricarica il widget "In Corso" a ogni login: il caricamento
             // automatico all'avvio può essere partito senza sessione (la RLS
             // restituisce liste vuote senza errore) e non si riprenderebbe mai.

@@ -2664,6 +2664,7 @@ const TABELLE_ESPORTAZIONE_ = [
     'manga', 'sinossi_manga',
     'libri', 'sinossi_libri',
     'cinema',
+    'giochi_tavolo', // Richiesta 70 (solo Yuri ha righe; per gli altri resta vuota)
     'log_episodi', 'log_attivita', 'patch_lette'
 ];
 // Colonna per un ordine stabile tra le pagine (prima colonna della chiave primaria)
@@ -2777,7 +2778,8 @@ const CATALOGHI_CONTEGGIO_ = [
     { tabella: 'serie_tv', id: 'catNumSerieTv', unita: ['serie', 'serie'] },
     { tabella: 'manga', id: 'catNumManga', unita: ['opera', 'opere'] },
     { tabella: 'libri', id: 'catNumLibri', unita: ['libro', 'libri'] },
-    { tabella: 'cinema', id: 'catNumCinema', unita: ['film', 'film'] }
+    { tabella: 'cinema', id: 'catNumCinema', unita: ['film', 'film'] },
+    { tabella: 'giochi_tavolo', id: 'catNumGiochi', unita: ['gioco', 'giochi'] } // riquadro visibile solo a Yuri
 ];
 
 async function caricaConteggiCataloghi() {
@@ -2874,7 +2876,7 @@ function genioCentroIcona_(el) {
 }
 
 function genioVistaVisibile_() {
-    const ids = ['homeView', 'animeView', 'serietvView', 'mangaView', 'libriView', 'cinemaView'];
+    const ids = ['homeView', 'animeView', 'serietvView', 'mangaView', 'libriView', 'cinemaView', 'giochiView'];
     for (const id of ids) {
         const v = document.getElementById(id);
         if (v && getComputedStyle(v).display !== 'none') return v;
@@ -3088,7 +3090,7 @@ function genioCambiaSezione_(viewName) {
     // abbia i dati (sparisce la scritta "Caricamento..."), al massimo "attesa" ms
     // dopo la fine del risucchio: così dall'icona esce la lista vera.
     const T = pc ? { esce: 500, daQuando: 500, entra: 500, attesa: 700 } : { esce: 340, daQuando: 240, entra: 360, attesa: 700 };
-    const caricamento = document.getElementById({ anime: 'loadingAnime', serietv: 'loadingSerieTv', manga: 'loadingManga', libri: 'loadingLibri', cinema: 'loadingCinema' }[viewName]);
+    const caricamento = document.getElementById({ anime: 'loadingAnime', serietv: 'loadingSerieTv', manga: 'loadingManga', libri: 'loadingLibri', cinema: 'loadingCinema', giochi: 'loadingGiochi' }[viewName]);
     const pronta = function() { return !caricamento || getComputedStyle(caricamento).display === 'none'; };
     const stato = { gV: gV, gN: null, inizioUscita: 0, nuova: nuova, raf: 0, sicurezza: 0 };
     GENIO_.attivo = stato;
