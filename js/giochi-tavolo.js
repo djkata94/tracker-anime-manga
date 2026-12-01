@@ -125,7 +125,6 @@ function renderListGiochi() {
     document.getElementById('statGiochiTotali').innerText = String(giochiList.length - nEspansioni) + ' + ' + nEspansioni + ' esp.';
     document.getElementById('statGiochiPosseduti').innerText = String(conta('Posseduto'));
     document.getElementById('statGiochiDaComprare').innerText = String(conta('Da comprare'));
-    document.getElementById('statGiochiPrestati').innerText = String(conta('Prestato'));
 
     const termine = (currentSearchGiochi || '').toLowerCase().trim();
     const filtrati = giochiList.filter(function(item) {
