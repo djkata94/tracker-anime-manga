@@ -563,7 +563,8 @@ function apriLightbox(url) {
 
         // ==========================================
         //   📗 GRUPPO LIBRI (Supabase diretto, Richiesta 35)
-        //   Schema semplificato come deciso: niente pagine/voto/acquistato,
+        //   Schema semplificato come deciso: niente pagine/voto (acquistato
+        //   aggiunto con la Richiesta 73, in js/libri-patch.js),
         //   solo stati Da leggere / Letto / Abbandonato + saga Livello 1
         //   (saga_nome TEXT + saga_numero NUMERIC, sempre editabili a mano).
         //   Ricerca metadati via Hardcover (Edge Function `hardcover-proxy`,

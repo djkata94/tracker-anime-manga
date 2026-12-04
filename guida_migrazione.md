@@ -2307,3 +2307,10 @@ Richiesta dell'owner del 01/12/2026 (per Yuri): filtri per giocatori, durata, et
 Un gioco senza quel dato non passa il filtro attivo. ↺ Reset Filtri azzera anche i tre menu.
 - `index.html`: menu `filterGiocatoriGiochi`, `filterDurataGiochi`, `filterEtaGiochi`. `js/giochi-tavolo.js`: `passaFiltriNumericiGiochi_`, ascoltatori e reset. Sul telefono i menu sono a tutta riga come gli altri filtri.
 - Prova in locale con 5 giochi di prova (Catan, Ticket to Ride, Dixit, Gloomhaven, uno senza dati): ogni filtro da solo e combinati danno i giochi attesi; reset; PC e telefono 375.
+
+## Richiesta 73 — Libri: spunta "Acquistato" come nei manga (nessuna patch notes: ritocco minore)
+Richiesta dell'owner del 04/12/2026: nei Libri la spunta dell'acquisto come per i manga; tutti i libri già "Letto" segnati come acquistati **senza lasciare traccia nel log della Home**.
+- **Database**: migrazione `libri_acquistato`: colonna `libri.acquistato` (boolean, default false) e `update ... set acquistato = true where stato = 'Letto'`. Provata in un DO annullato: 50 righe (tutte dell'owner; Yuri non ha libri letti), `log_attivita` 726 righe prima e dopo. Nessun trigger sulla tabella `libri`: l'aggiornamento fatto dal database non scrive log. Advisor senza avvisi nuovi.
+- `js/libri-patch.js`: `acquistato` letto e salvato ('Sì'/'No' come nei manga); log `ACQUISTO` (tipo LIBRO) solo quando si passa a "Sì" (nuovo libro già acquistato, modifica, bottone della lista), mai per il ritorno a "No"; `flagLibroAcquistatoSB_` + `flagAcquistoLibro` per il bottone "❌ No" della lista; filtro `currentFilterAcquistatoLibri`; contatore "Acquistati".
+- `index.html`: riquadro "Acquistati", filtro "Acquisti / Sì / No", colonna "Acquistato" (sul telefono un campo della scheda), menu "Acquistato" nel modulo.
+- Prova in locale con dati finti: colonna, contatore, filtro "No", bottone "❌ No" → "✅ Sì" con un solo log ACQUISTO, valore nel modulo di modifica; PC e telefono 375.

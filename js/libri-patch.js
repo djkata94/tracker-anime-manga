@@ -22,7 +22,8 @@ function statoBadgeLibro_(stato) {
                     titolo: l.titolo, autore: l.autore || '', anno: l.anno_pubblicazione || '',
                     generi: l.generi || '', sagaNome: l.saga_nome || '', sagaNumero: sagaNumero,
                     stato: l.stato || 'Da leggere', preferito: !!l.preferito,
-                    immagine: l.immagine || '', note: notaTesto, priorita: !!l.priorita
+                    immagine: l.immagine || '', note: notaTesto, priorita: !!l.priorita,
+                    acquistato: l.acquistato ? 'Sì' : 'No' // Richiesta 73: come i manga
                 };
             });
         }
@@ -45,7 +46,8 @@ function statoBadgeLibro_(stato) {
                 titolo: titoloTrim, autore: String(dati.autore || '').trim(), anno_pubblicazione: annoVal,
                 generi: dati.generi || '', saga_nome: String(dati.sagaNome || '').trim(), saga_numero: sagaNumVal,
                 stato: statoNuovo, note: dati.note || '', preferito: false,
-                immagine: dati.immagine || '', priorita: false
+                immagine: dati.immagine || '', priorita: false,
+                acquistato: dati.acquistato === 'Sì'
             }]);
             if (errIns) throw errIns;
 
@@ -53,6 +55,7 @@ function statoBadgeLibro_(stato) {
             await registraLogSB_(titoloTrim, 'LIBRO', 'CREAZIONE', 'N/D', statoNuovo);
             if (statoNuovo === 'Letto') await registraLogSB_(titoloTrim, 'LIBRO', 'COMPLETAMENTO', 'Da leggere', 'Letto');
             if (statoNuovo === 'Abbandonato') await registraLogSB_(titoloTrim, 'LIBRO', 'ABBANDONO', 'Da leggere', 'Abbandonato');
+            if (dati.acquistato === 'Sì') await registraLogSB_(titoloTrim, 'LIBRO', 'ACQUISTO', 'No', 'Sì');
 
             return getLibriDataSB_();
         }
@@ -64,6 +67,8 @@ function statoBadgeLibro_(stato) {
             if (!righeVecchie || righeVecchie.length === 0) return getLibriDataSB_();
             const vecchiaRiga = righeVecchie[0];
             const vecchioStato = vecchiaRiga.stato || 'Da leggere';
+            const vecchioAcquistato = vecchiaRiga.acquistato ? 'Sì' : 'No';
+            const acquistatoNuovo = dati.acquistato === 'Sì' ? 'Sì' : 'No';
 
             const titoloTrim = String(dati.titolo || '').trim() || vecchioTitoloTrim;
             const statoNuovo = dati.stato || 'Da leggere';
@@ -81,11 +86,16 @@ function statoBadgeLibro_(stato) {
             const { error: errUpd } = await supabaseClient.from('libri').update({
                 titolo: titoloTrim, autore: String(dati.autore || '').trim(), anno_pubblicazione: annoVal,
                 generi: dati.generi || '', saga_nome: String(dati.sagaNome || '').trim(), saga_numero: sagaNumVal,
-                stato: statoNuovo, note: dati.note || '', immagine: dati.immagine || ''
+                stato: statoNuovo, note: dati.note || '', immagine: dati.immagine || '',
+                acquistato: acquistatoNuovo === 'Sì'
             }).eq('titolo', vecchioTitoloTrim);
             if (errUpd) throw errUpd;
 
             try {
+                // come i manga: nel log solo l'acquisto, non il ritorno a "No"
+                if (acquistatoNuovo === 'Sì' && vecchioAcquistato !== 'Sì') {
+                    await registraLogSB_(titoloTrim, 'LIBRO', 'ACQUISTO', vecchioAcquistato, acquistatoNuovo);
+                }
                 if (String(statoNuovo).trim() !== String(vecchioStato).trim()) {
                     if (statoNuovo === 'Letto') {
                         await registraLogSB_(titoloTrim, 'LIBRO', 'COMPLETAMENTO', vecchioStato, statoNuovo);
@@ -109,6 +119,40 @@ function statoBadgeLibro_(stato) {
             if (error) throw error;
             return getLibriDataSB_();
         }
+
+        // Richiesta 73: segna un libro come acquistato dalla lista (come
+        // flagMangaAcquistatoSB_). Può solo accendere il flag: il "No" si
+        // rimette dal modulo ✏️.
+        async function flagLibroAcquistatoSB_(titolo) {
+            const titoloTrim = String(titolo).trim();
+            const { data: righe, error: errSel } = await supabaseClient.from('libri').select('acquistato').eq('titolo', titoloTrim);
+            if (errSel) throw errSel;
+            if (!righe || righe.length === 0) throw new Error('Libro non trovato.');
+            if (righe[0].acquistato === true) return;
+            const { error: errUpd } = await supabaseClient.from('libri').update({ acquistato: true }).eq('titolo', titoloTrim);
+            if (errUpd) throw errUpd;
+            try {
+                await registraLogSB_(titoloTrim, 'LIBRO', 'ACQUISTO', 'No', 'Sì');
+            } catch (logErr) {
+                console.error('Errore durante la registrazione del log per flagLibroAcquistato: ' + logErr);
+            }
+        }
+
+        function flagAcquistoLibro(titolo, btn) {
+            const item = (libriList || []).find(function(l) { return l.titolo === titolo; });
+            if (!item || item.acquistato === 'Sì') return;
+            if (btn) { btn.disabled = true; btn.innerHTML = '⏳'; }
+            flagLibroAcquistatoSB_(titolo).then(function() {
+                item.acquistato = 'Sì';
+                renderListLibri();
+                showToast('🛒 ' + titolo + ' segnato come acquistato', 'success');
+            }).catch(function(err) {
+                console.error('Errore aggiornamento acquisto libro:', err);
+                alert("❌ Errore durante l'aggiornamento dello stato di acquisto.");
+                if (btn) { btn.disabled = false; btn.innerHTML = '❌ No'; }
+            });
+        }
+        window.flagAcquistoLibro = flagAcquistoLibro;
 
         async function toggleLibroPreferitoSB_(titolo, preferitoStato) {
             const { error } = await supabaseClient.from('libri').update({ preferito: !!preferitoStato }).eq('titolo', String(titolo).trim());
@@ -136,6 +180,8 @@ function statoBadgeLibro_(stato) {
             });
         }
 
+        let currentFilterAcquistatoLibri = 'all'; // Richiesta 73: filtro "Acquisti" come nei manga
+
         function renderListLibri() {
             const tbody = document.getElementById('libriTableBody');
             if (!tbody) return;
@@ -143,14 +189,17 @@ function statoBadgeLibro_(stato) {
 
             let lettiCount = 0;
             let daLeggereCount = 0;
+            let acquistatiCount = 0;
             (libriList || []).forEach(function(item) {
                 if (!item) return;
                 if (item.stato === 'Letto') lettiCount++;
                 if (item.stato === 'Da leggere') daLeggereCount++;
+                if (item.acquistato === 'Sì') acquistatiCount++;
             });
             document.getElementById('statLibriTotali').innerText = String((libriList || []).length);
             document.getElementById('statLibriLetti').innerText = String(lettiCount);
             document.getElementById('statLibriDaLeggere').innerText = String(daLeggereCount);
+            document.getElementById('statLibriAcquistati').innerText = String(acquistatiCount);
 
             let filtered = (libriList || []).filter(function(item) {
                 if (!item) return false;
@@ -164,6 +213,7 @@ function statoBadgeLibro_(stato) {
                     notaTesto.includes(termine);
 
                 let matchesStato = (currentFilterStatoLibri === 'all' || item.stato === currentFilterStatoLibri);
+                const matchesBuy = currentFilterAcquistatoLibri === 'all' || (item.acquistato || 'No') === currentFilterAcquistatoLibri;
 
                 const termineSaga = (currentSearchSagaLibri || '').toLowerCase();
                 let matchesSaga = !termineSaga || (item.sagaNome || '').toLowerCase().includes(termineSaga);
@@ -177,7 +227,7 @@ function statoBadgeLibro_(stato) {
                 let matchesPreferito = true;
                 if (currentFavFilterLibri === 'yes') matchesPreferito = (item.preferito === true);
 
-                return matchesSearch && matchesStato && matchesSaga && matchesGenres && matchesPreferito;
+                return matchesSearch && matchesStato && matchesBuy && matchesSaga && matchesGenres && matchesPreferito;
             });
 
             // Richiesta 60: con il filtro saga attivo e l'ordine standard
@@ -252,6 +302,11 @@ function statoBadgeLibro_(stato) {
                 // data-label e classi td-*: servono solo alle schede su telefono
                 // (Richiesta 43, css "LISTE A SCHEDE"); su desktop non cambiano nulla.
                 const noteVuoteClass = (item.note && String(item.note).trim() !== '') ? '' : ' td-vuota';
+                // Acquistato come nei manga: "❌ No" è un bottone che segna l'acquisto
+                // dalla lista; il ritorno a "No" si fa dal modulo ✏️.
+                const buyText = (item.acquistato === 'Sì')
+                    ? '<span style="color:var(--success); font-weight:700;">✅ Sì</span>'
+                    : `<button class="action-icon-btn" style="font-size:12px; color:var(--text-muted); border:1px solid var(--border-color); border-radius:5px; padding:2px 7px; background:none; cursor:pointer;" title="Segna come acquistato" onclick="flagAcquistoLibro('${safeTitle}', this)">❌ No</button>`;
                 tr.innerHTML = `
                     <td class="media-title td-titolo">
                         <div style="display: flex; align-items: center; gap: 12px;">
@@ -270,6 +325,7 @@ function statoBadgeLibro_(stato) {
                     </td>
                     <td style="white-space:nowrap;" data-label="Anno">${item.anno || '-'}</td>
                     <td data-label="Stato lettura"><span class="status-badge ${badgeClass}">${item.stato || 'Da leggere'}</span></td>
+                    <td style="text-align: center;" data-label="Acquistato">${buyText}</td>
                     <td class="td-note${noteVuoteClass}" style="color: var(--text-muted); font-size: 13px;" data-label="Note personali">${item.note || '-'}</td>
                     <td class="td-azioni" style="text-align: center; white-space:nowrap;">
                         <button class="action-icon-btn info-azioni" onclick="mostraSinossi('${safeTitle}', 'libri')" title="Visualizza Trama">ℹ️</button>
@@ -285,6 +341,7 @@ function statoBadgeLibro_(stato) {
             currentSearchLibri = '';
             currentSearchSagaLibri = '';
             currentFilterStatoLibri = 'all';
+            currentFilterAcquistatoLibri = 'all';
             currentFavFilterLibri = 'all';
             selectedGenresLibri = [];
 
@@ -292,7 +349,7 @@ function statoBadgeLibro_(stato) {
             document.getElementById('searchSagaLibri').value = '';
             document.getElementById('sortSelLibri').value = 'title-asc';
 
-            ['filterGroupStatoLibri', 'filterGroupPreferitiLibri'].forEach(function(groupId) {
+            ['filterGroupStatoLibri', 'filterGroupAcquistatoLibri', 'filterGroupPreferitiLibri'].forEach(function(groupId) {
                 const group = document.getElementById(groupId);
                 if (!group) return;
                 group.querySelectorAll('.filter-btn').forEach(function(btn) { btn.classList.remove('active'); });
@@ -321,6 +378,14 @@ function statoBadgeLibro_(stato) {
                 renderListLibri();
             };
         });
+        document.querySelectorAll('#filterGroupAcquistatoLibri .filter-btn').forEach(function(btn) {
+            btn.onclick = function(e) {
+                document.querySelectorAll('#filterGroupAcquistatoLibri .filter-btn').forEach(function(b) { b.classList.remove('active'); });
+                e.target.classList.add('active');
+                currentFilterAcquistatoLibri = e.target.getAttribute('data-buy');
+                renderListLibri();
+            };
+        });
         document.querySelectorAll('#filterGroupPreferitiLibri .filter-btn').forEach(function(btn) {
             btn.onclick = function(e) {
                 document.querySelectorAll('#filterGroupPreferitiLibri .filter-btn').forEach(function(b) { b.classList.remove('active'); });
@@ -337,6 +402,7 @@ function statoBadgeLibro_(stato) {
             document.getElementById('modalTitleLibri').innerText = 'Aggiungi Nuovo Libro';
             document.getElementById('libriForm').reset();
             document.getElementById('inpStatoLibri').value = 'Da leggere';
+            document.getElementById('inpAcquistatoLibri').value = 'No';
             document.getElementById('inpImmagineLibri').value = '';
             document.getElementById('libriCandidatiWrapper').innerHTML = '';
             document.querySelectorAll('input[name="libri_genres_cb"]').forEach(function(cb) { cb.checked = false; });
@@ -355,6 +421,7 @@ function statoBadgeLibro_(stato) {
             document.getElementById('inpAutoreLibri').value = item.autore || '';
             document.getElementById('inpAnnoLibri').value = item.anno || '';
             document.getElementById('inpStatoLibri').value = item.stato || 'Da leggere';
+            document.getElementById('inpAcquistatoLibri').value = item.acquistato || 'No';
             document.getElementById('inpSagaNomeLibri').value = item.sagaNome || '';
             document.getElementById('inpSagaNumeroLibri').value = (item.sagaNumero !== null && item.sagaNumero !== undefined) ? item.sagaNumero : '';
             document.getElementById('inpNoteLibri').value = (function() {
@@ -389,6 +456,7 @@ function statoBadgeLibro_(stato) {
                 autore: document.getElementById('inpAutoreLibri').value,
                 anno: document.getElementById('inpAnnoLibri').value,
                 stato: document.getElementById('inpStatoLibri').value,
+                acquistato: document.getElementById('inpAcquistatoLibri').value,
                 sagaNome: document.getElementById('inpSagaNomeLibri').value,
                 sagaNumero: document.getElementById('inpSagaNumeroLibri').value,
                 generi: selectedGenres,

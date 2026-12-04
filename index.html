@@ -721,9 +721,10 @@
     <!-- ================================================================
          📗 VIEW LIBRI (Richiesta 35)
          Stessa struttura della view Manga, semplificata come deciso:
-         niente pagine/voto/acquistato, solo stati Da leggere / Letto /
+         niente pagine/voto, solo stati Da leggere / Letto /
          Abbandonato + saga Livello 1 (saga_nome + saga_numero a mano,
          con suggerimento automatico da Hardcover quando noto).
+         Acquistato come nei manga dalla Richiesta 73.
          ================================================================ -->
     <div id="libriView" class="view-container vista-vetro" style="display: none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
@@ -737,6 +738,8 @@
             <div class="stat-block"><span class="stat-label">Letti</span><span class="stat-value" id="statLibriLetti">-</span></div>
             <div style="width:1px; background:var(--border-color);"></div>
             <div class="stat-block"><span class="stat-label">Da Leggere</span><span class="stat-value" id="statLibriDaLeggere">-</span></div>
+            <div style="width:1px; background:var(--border-color);"></div>
+            <div class="stat-block"><span class="stat-label">Acquistati</span><span class="stat-value" id="statLibriAcquistati">-</span></div>
         </div>
 
         <div class="filter-bar">
@@ -769,6 +772,12 @@
                 <button class="filter-btn" data-stato="Abbandonato">Abbandonato</button>
             </div>
 
+            <div class="filter-group" id="filterGroupAcquistatoLibri">
+                <button class="filter-btn active" data-buy="all">Acquisti</button>
+                <button class="filter-btn" data-buy="Sì">Sì</button>
+                <button class="filter-btn" data-buy="No">No</button>
+            </div>
+
             <input type="search" id="searchSagaLibri" placeholder="🔍 Filtra saga..." style="max-width:170px;" autocomplete="off">
 
             <button type="button" id="btnResetFiltriLibri" class="btn-reset-filters">↺ Reset Filtri</button>
@@ -784,6 +793,7 @@
                         <th>Titolo Opera</th>
                         <th>Anno</th>
                         <th>Stato Lettura</th>
+                        <th style="text-align: center;">Acquistato</th>
                         <th>Note Personali</th>
                         <th style="text-align: center;">Azioni</th>
                     </tr>
@@ -1277,7 +1287,8 @@
          Titolo + ricerca Hardcover (copertina/trama/generi/autore/anno/saga
          + suggerimento saga quando noto), stato lettura a 3 valori, saga
          Livello 1 sempre modificabile a mano, generi dalla stessa lista
-         dei manga, note e immagine. Niente voto/pagine/acquistato.
+         dei manga, note e immagine. Niente voto/pagine; Acquistato dalla
+         Richiesta 73.
          ================================================================ -->
     <div class="modal-overlay" id="modalOverlayLibri">
         <div class="modal">
@@ -1308,6 +1319,13 @@
                         <option value="Da leggere">Da leggere</option>
                         <option value="Letto">Letto</option>
                         <option value="Abbandonato">Abbandonato</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Acquistato</label>
+                    <select id="inpAcquistatoLibri">
+                        <option value="No">No</option>
+                        <option value="Sì">Sì</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -1479,8 +1497,8 @@
     <script src="js/state-ui.js?v=2a7043e9"></script>
     <script src="js/anime-all.js?v=83893417"></script>
     <script src="js/serie-tv.js?v=3c8c5925"></script>
-    <script src="js/manga.js?v=d8cfcd01"></script>
-    <script src="js/libri-patch.js?v=9b89e435"></script>
+    <script src="js/manga.js?v=1dab38b7"></script>
+    <script src="js/libri-patch.js?v=ade49182"></script>
     <script src="js/cinema.js?v=96dcb039"></script>
     <script src="js/giochi-tavolo.js?v=dfe1fa9f"></script>
     <script src="js/main.js?v=549b1290"></script>
