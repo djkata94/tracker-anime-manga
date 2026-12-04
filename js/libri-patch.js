@@ -1222,6 +1222,11 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.2.3', titolo: 'Collegamento con Jellyfin', data: '04/12/2026', punti: [
+                'Solo per l\'account di Gabriele: quando finisci un episodio o un film su Jellyfin, il tracker lo segna da solo, con l\'orario vero della visione nel registro.',
+                'Serie TV e film di Cinema vengono riconosciuti da soli. Anime e film degli anime si collegano una volta, poi vanno da soli anche loro.',
+                'Quello che il tracker non sa riconoscere finisce nel nuovo pulsante 🔗 Da collegare (compare solo quando c\'è qualcosa): da lì lo colleghi all\'opera giusta, lo ignori o premi ↻ Riprova dopo aver aggiunto l\'opera.',
+            ] },
             { v: '1.2.2', titolo: 'Giochi da tavolo', data: '01/12/2026', punti: [
                 'Nuova sezione 🎲 Giochi da Tavolo, visibile solo all\'account di Yuri: la trovi nella barra e tra i riquadri della Home.',
                 'Scrivi il nome del gioco e premi 🔎 Cerca: da BoardGameGeek arrivano copertina, numero di giocatori, durata ed età. Puoi scegliere il nome italiano tra quelli proposti.',
@@ -1534,6 +1539,8 @@ function statoBadgeLibro_(stato) {
                 badge.style.display = 'none';
                 if (pallinoMenu) pallinoMenu.style.display = 'none';
             }
+            // il pallino resta acceso anche per gli eventi Jellyfin da collegare (Richiesta 74)
+            if (typeof aggiornaPallinoMenu_ === 'function') aggiornaPallinoMenu_();
         }
 
         async function segnaPatchComeLette_() {

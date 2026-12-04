@@ -10,9 +10,16 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 
 ## Il progetto in breve
 
-- Sito statico senza build: `index.html`, `css/style.css` e 9 file JS caricati in quest'ordine:
+- Sito statico senza build: `index.html`, `css/style.css` e 10 file JS caricati in quest'ordine:
   `state-ui`, `anime-all`, `serie-tv`, `manga`, `libri-patch`, `cinema`, `giochi-tavolo`, `main`,
-  `config-auth`.
+  `jellyfin`, `config-auth`.
+- **Jellyfin** (Richiesta 74): la Edge Function `jellyfin-webhook` fa avanzare episodi e film da
+  sola quando l'owner finisce qualcosa su Jellyfin; il suo codice e le sue regole stanno nel
+  progetto `jellyfin-connector` (skill `lavoro-jellyfin`). Replica le scritture di
+  `updateStagioneVistiSerieTvSB_`, `updateEpisodioVistiSB_`, `ricalcolaSincronizzaELogga*SB_` e
+  `toggleVisioneCinemaSB_`: **se cambiano qui, va aggiornata anche lei** (`regole.ts`/`elabora.ts`).
+  Nel sito c'è solo la coda "🔗 Da collegare" (`js/jellyfin.js`, solo owner), che legge
+  `jellyfin_eventi` e fa le azioni chiamando la funzione.
 - Due account: l'owner (`OWNER_USER_ID`) e Yuri (`YURI_USER_ID`, in `config-auth.js`). Cose
   visibili a uno solo (pulsante Drive per l'owner, sezione 🎲 Giochi da Tavolo per Yuri) si
   mostrano o nascondono in `mostraApp_`: è solo estetica, i dati li protegge la RLS.
@@ -20,7 +27,8 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   repo pubblica `djkata94/tracker-anime-manga`). **Un push su main va subito online.**
 - Backend Supabase, ref `jcclzcyezqbhmxptlnoo`. RLS "solo le proprie righe" su tutte le tabelle.
   Edge Function: `tmdb-proxy`, `hardcover-proxy`, `tracker-feed`, `bgg-proxy` (in
-  `supabase/functions/`, tranne `hardcover-proxy`).
+  `supabase/functions/`, tranne `hardcover-proxy`), più `jellyfin-webhook` (codice nel progetto
+  `jellyfin-connector`).
 - `tracker-feed` (per la Dashboard personale, sola lettura, token `X-Feed-Token`) ha due usi: il
   riassunto (senza parametri) e la **scheda di un'opera** (`?tipo=anime|serie|manga|film|libro&titolo=`,
   `detail.ts`), che la Dashboard chiede solo al clic e mostra nella sua scheda laterale. La scheda

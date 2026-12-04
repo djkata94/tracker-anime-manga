@@ -113,6 +113,7 @@
             caricaWidgetCinemaProssimi();
             caricaLogAttivita();
             aggiornaBadgePatchNotes();
+            if (typeof aggiornaBadgeJellyfin === 'function') aggiornaBadgeJellyfin(); // 🔗 Da collegare, solo owner (Richiesta 74)
             if (typeof caricaConteggiCataloghi === 'function') caricaConteggiCataloghi(); // numeri sui riquadri dei cataloghi (Home)
         }
 		
