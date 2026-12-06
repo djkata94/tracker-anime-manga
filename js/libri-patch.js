@@ -329,6 +329,7 @@ function statoBadgeLibro_(stato) {
                     <td class="td-note${noteVuoteClass}" style="color: var(--text-muted); font-size: 13px;" data-label="Note personali">${item.note || '-'}</td>
                     <td class="td-azioni" style="text-align: center; white-space:nowrap;">
                         <button class="action-icon-btn info-azioni" onclick="mostraSinossi('${safeTitle}', 'libri')" title="Visualizza Trama">ℹ️</button>
+                        <button class="action-icon-btn" onclick="condividiOpera('libri', '${safeTitle}')" title="Condividi la scheda">📤</button>
                         <button class="action-icon-btn btn-modifica" onclick="apriModificaLibro('${safeTitle}')">✏️</button>
                         <button class="action-icon-btn btn-elimina" onclick="rimuoviLibro('${safeTitle}')">🗑️</button>
                     </td>
@@ -408,6 +409,23 @@ function statoBadgeLibro_(stato) {
             document.querySelectorAll('input[name="libri_genres_cb"]').forEach(function(cb) { cb.checked = false; });
             document.getElementById('modalOverlayLibri').classList.add('active');
         };
+
+        // Richiesta 75: "Aggiungi alla mia lista" da una scheda condivisa:
+        // modulo Nuovo Libro già compilato (trama salvata insieme al libro).
+        function precompilaLibroDaScheda_(d) {
+            document.getElementById('btnNuovoLibro').click();
+            const pre = d.pre || {};
+            document.getElementById('inpTitoloLibri').value = d.titolo || '';
+            document.getElementById('inpAutoreLibri').value = pre.autore || '';
+            document.getElementById('inpAnnoLibri').value = pre.anno || '';
+            document.getElementById('inpSagaNomeLibri').value = pre.sagaNome || '';
+            document.getElementById('inpSagaNumeroLibri').value = (pre.sagaNumero !== null && pre.sagaNumero !== undefined) ? pre.sagaNumero : '';
+            document.getElementById('inpImmagineLibri').value = d.immagine || '';
+            const generi = String(d.generi || '').split(',').map(function(g) { return g.trim(); });
+            document.querySelectorAll('input[name="libri_genres_cb"]').forEach(function(cb) { cb.checked = generi.includes(cb.value); });
+            sinossiPendenteLibri = d.trama || null;
+        }
+        window.precompilaLibroDaScheda_ = precompilaLibroDaScheda_;
 
         window.apriModificaLibro = function(titolo) {
             const item = (libriList || []).find(function(l) { return l.titolo === titolo; });
@@ -1222,6 +1240,11 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.2.4', titolo: 'Condividi un\'opera', data: '06/12/2026', punti: [
+                'Nuovo bottone 📤 su ogni riga di tutte le sezioni: prepara un messaggio come "📚 Gabriele ti consiglia: …" con il link e, dal telefono, la copertina. Puoi mandarlo con WhatsApp o copiare il link.',
+                'Chi apre il link vede la scheda dell\'opera (copertina, trama, generi, volumi o stagioni, piattaforme) anche senza account. Il tuo voto, le note e i tuoi progressi non vengono mai condivisi.',
+                'Se chi apre il link ha il tracker, trova "➕ Aggiungi alla mia lista": si apre il modulo già compilato e sceglie lui lo stato. I link durano 30 giorni.'
+            ] },
             { v: '1.2.3', titolo: 'Collegamento con Jellyfin', data: '04/12/2026', punti: [
                 'Solo per l\'account di Gabriele: quando finisci un episodio o un film su Jellyfin, il tracker lo segna da solo, con l\'orario vero della visione nel registro.',
                 'Serie TV e film di Cinema vengono riconosciuti da soli. Anime e film degli anime si collegano una volta, poi vanno da soli anche loro.',

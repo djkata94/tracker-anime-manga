@@ -115,13 +115,18 @@
             aggiornaBadgePatchNotes();
             if (typeof aggiornaBadgeJellyfin === 'function') aggiornaBadgeJellyfin(); // 🔗 Da collegare, solo owner (Richiesta 74)
             if (typeof caricaConteggiCataloghi === 'function') caricaConteggiCataloghi(); // numeri sui riquadri dei cataloghi (Home)
+            // 📤 link di una scheda condivisa (?s=...): dopo l'accesso la scheda
+            // si mostra con "Aggiungi alla mia lista" (Richiesta 75)
+            if (typeof apriSchedaCondivisaDaUrl_ === 'function') apriSchedaCondivisaDaUrl_();
         }
-		
+
         function mostraLogin_() {
             appRootEl.style.display = 'none';
             loginOverlayEl.style.display = 'flex';
             const emailEl = document.getElementById('loggedUserEmail');
             if (emailEl) emailEl.innerText = '';
+            // chi apre un link condiviso senza account vede subito la scheda
+            if (typeof apriSchedaCondivisaDaUrl_ === 'function') apriSchedaCondivisaDaUrl_();
         }
 
         // Al caricamento della pagina: c'è già una sessione valida (es. non

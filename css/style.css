@@ -3191,3 +3191,45 @@ a.action-icon-btn { text-decoration: none; display: inline-flex; align-items: ce
     .jf-collega select:first-child { flex-basis: 100%; }
     .jf-azioni { justify-content: flex-start; }
 }
+
+/* ================================================================
+   SCHEDE CONDIVISE (Richiesta 75)
+   Pannello "📤 Condividi" e scheda pubblica aperta da un link ?s=...
+   Gli overlay stanno fuori da #appRoot (js/condividi.js) e sopra la
+   pagina di accesso, così la scheda si vede anche senza account.
+   ================================================================ */
+.condividi-overlay { z-index: 100001; padding: 16px; box-sizing: border-box; }
+.condividi-modale { max-width: 520px; width: 100%; max-height: calc(100vh - 32px); overflow-y: auto; position: relative; }
+.condividi-anteprima { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px; }
+.condividi-anteprima img { width: 72px; height: 104px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #10111d; }
+.condividi-testo { font-weight: 700; margin-bottom: 6px; }
+.condividi-link { font-family: 'Courier New', monospace; font-size: 12px; color: var(--accent); word-break: break-all; }
+.condividi-nota { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+.condividi-azioni { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+.condividi-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding: 9px 14px; }
+.condividi-whatsapp { background: #25d366; color: #fff; border: none; }
+.condividi-whatsapp:hover { filter: brightness(1.08); }
+.condividi-aggiungi { background: linear-gradient(135deg, #7c6cff, #38bdf8); color: #fff; border: none; }
+.condividi-gia { color: var(--success); font-weight: 600; font-size: 13px; }
+
+/* scheda pubblica */
+.scheda-c { padding-top: 22px; }
+.scheda-c-chiudi { position: absolute; top: 12px; right: 14px; }
+.scheda-c-da { font-size: 13px; color: var(--text-muted); margin: 0 30px 14px 0; }
+.scheda-c-testa { display: flex; gap: 16px; align-items: flex-start; }
+.scheda-c-copertina { width: 120px; height: 172px; object-fit: cover; border-radius: 10px; flex-shrink: 0; background: #10111d; cursor: zoom-in; border: 1px solid var(--border-color); }
+.scheda-c-info { min-width: 0; flex: 1; }
+.scheda-c-info h2 { margin: 0 0 10px 0; font-size: 21px; line-height: 1.25; }
+.scheda-c-campo { display: flex; gap: 8px; font-size: 13px; margin-bottom: 4px; }
+.scheda-c-campo span { color: var(--text-muted); min-width: 72px; }
+.scheda-c-generi { color: var(--accent); margin-top: 8px; }
+.scheda-c-piattaforme { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font-size: 12px; }
+.scheda-c-trama { margin-top: 16px; font-size: 13.5px; line-height: 1.6; color: var(--text); white-space: normal; }
+.scheda-c-fonte { display: inline-block; margin-top: 12px; font-size: 13px; color: var(--accent); }
+@media (max-width: 768px) {
+    .scheda-c-testa { flex-direction: column; align-items: center; text-align: center; }
+    .scheda-c-campo { justify-content: center; }
+    .scheda-c-campo span { min-width: 0; }
+    .scheda-c-piattaforme { justify-content: center; }
+    .condividi-azioni .condividi-btn { flex: 1 1 100%; }
+}

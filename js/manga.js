@@ -389,9 +389,10 @@ filtered.sort((a, b) => {
                     <td class="td-note${noteVuoteClass}" style="color: var(--text-muted); font-size: 13px;" data-label="Note personali">${item.note || '-'}</td>
                     <td style="text-align: center;" data-label="Lettura"><span class="vision-box box-${coloreLettura}"></span></td>
                     <td class="td-azioni" style="text-align: center;">
-                        <span class="azioni-griglia" style="display:inline-grid;grid-template-columns:repeat(2,max-content);gap:2px;justify-items:center;justify-content:center;"><button class="action-icon-btn info-azioni" onclick="mostraSinossi('${safeTitle}', 'manga')" title="Visualizza Sinossi">ℹ️</button>
-                        <button class="action-icon-btn btn-modifica" onclick="apriModificaManga('${safeTitle}')">✏️</button>
+                        <span class="azioni-griglia" style="display:inline-grid;grid-template-columns:repeat(3,max-content);gap:2px;justify-items:center;justify-content:center;"><button class="action-icon-btn info-azioni" onclick="mostraSinossi('${safeTitle}', 'manga')" title="Visualizza Sinossi">ℹ️</button>
                         <button class="action-icon-btn" onclick="suggManga_('${safeTitle}')" title="Potrebbero piacerti anche">💡</button>
+                        <button class="action-icon-btn" onclick="condividiOpera('manga', '${safeTitle}')" title="Condividi la scheda">📤</button>
+                        <button class="action-icon-btn btn-modifica" onclick="apriModificaManga('${safeTitle}')">✏️</button>
                         <button class="action-icon-btn btn-elimina" onclick="rimuoviManga('${safeTitle}')">🗑️</button></span>
                     </td>
                 `;

@@ -752,7 +752,8 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
                         <span class="vision-box box-${coloreVisione}"></span>
                     </td>
                     <td class="td-azioni" style="text-align: center; white-space: nowrap;">
-                        <span class="azioni-griglia" style="display:inline-grid;grid-template-columns:repeat(4,max-content);gap:2px;justify-items:center;justify-content:center;"><button class="action-icon-btn info-azioni" onclick="mostraSinossi('${safeTitle}', 'serietv')" title="Visualizza Trama">ℹ️</button>
+                        <span class="azioni-griglia" style="display:inline-grid;grid-template-columns:repeat(5,max-content);gap:2px;justify-items:center;justify-content:center;"><button class="action-icon-btn info-azioni" onclick="mostraSinossi('${safeTitle}', 'serietv')" title="Visualizza Trama">ℹ️</button>
+                        <button class="action-icon-btn" onclick="condividiOpera('serietv', '${safeTitle}')" title="Condividi la scheda">📤</button>
                         <button class="action-icon-btn" onclick="apriGestioneStagioniSerieTv('${safeTitle}')" title="Gestisci Stagioni">📺</button>
                         ${item.tmdbId ? `<button class="action-icon-btn" onclick="apriSeriesGraphSerieTv(${item.tmdbId})" title="Voti episodi su Series Graph">📊</button>` : ''}
                         ${item.tmdbId ? `<button class="action-icon-btn" onclick="suggSerieTv_('${safeTitle}')" title="Potrebbero piacerti anche">💡</button>` : ''}

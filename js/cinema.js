@@ -594,6 +594,7 @@ function formattaDataCinemaISO_(valoreGrezzo) {
                 <td style="text-align:center;" data-label="Visione">${visioneBtn}</td>
                 <td class="td-azioni" style="text-align:center;">
                     ${infoBtn}
+                    <button class="action-icon-btn" onclick="condividiOpera('cinema', '${safeTitle}')" title="Condividi la scheda">📤</button>
                     ${streamingBtn}
                     <button class="action-icon-btn" onclick="suggCinema_('${safeTitle}')" title="Potrebbero piacerti anche">💡</button>
                     <button class="action-icon-btn btn-elimina" ${trashDisabled}>🗑️</button>

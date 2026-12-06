@@ -1647,7 +1647,8 @@ function switchViewOra_(viewName) {
                         <span class="vision-box box-${coloreVisione}"></span>
                     </td>
                     <td class="td-azioni" style="text-align: center;">
-                        <span class="azioni-griglia" style="display:inline-grid;grid-template-columns:repeat(3,max-content);gap:2px;justify-items:center;justify-content:center;"><button class="action-icon-btn info-azioni" onclick="mostraSinossi('${safeTitle}', 'anime')" title="Visualizza Sinossi">ℹ️</button>
+                        <span class="azioni-griglia" style="display:inline-grid;grid-template-columns:repeat(4,max-content);gap:2px;justify-items:center;justify-content:center;"><button class="action-icon-btn info-azioni" onclick="mostraSinossi('${safeTitle}', 'anime')" title="Visualizza Sinossi">ℹ️</button>
+                        <button class="action-icon-btn" onclick="condividiOpera('anime', '${safeTitle}')" title="Condividi la scheda">📤</button>
                         <button class="action-icon-btn" onclick="apriGestioneEpisodi('${safeTitle}')" title="Gestisci Episodi">📺</button>
                         <button class="action-icon-btn" onclick="suggAnime_('${safeTitle}')" title="Potrebbero piacerti anche">💡</button>
                         <button class="action-icon-btn" style="${item.abbandonata ? '' : 'opacity:0.45;'}" onclick="toggleAbbandonataAnime('${safeTitle}')" title="${item.abbandonata ? 'Riprendi l\'anime' : 'Abbandona l\'anime'}">⛔</button>

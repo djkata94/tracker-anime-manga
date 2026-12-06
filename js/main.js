@@ -2665,13 +2665,14 @@ const TABELLE_ESPORTAZIONE_ = [
     'libri', 'sinossi_libri',
     'cinema',
     'giochi_tavolo', // Richiesta 70 (solo Yuri ha righe; per gli altri resta vuota)
+    'condivisioni', // Richiesta 75: schede condivise (scadono dopo 30 giorni)
     'log_episodi', 'log_attivita', 'patch_lette'
 ];
 // Colonna per un ordine stabile tra le pagine (prima colonna della chiave primaria)
 const ORDINE_ESPORTAZIONE_ = {
     sinossi_anime: 'anime_titolo', sinossi_serie_tv: 'serie_titolo',
     sinossi_manga: 'manga_titolo', sinossi_libri: 'libro_titolo',
-    patch_lette: 'versione'
+    patch_lette: 'versione', condivisioni: 'codice'
 };
 const RIGHE_PER_PAGINA_ESPORTAZIONE_ = 1000; // limite di righe per richiesta di Supabase
 let esportazioneInCorso_ = false;

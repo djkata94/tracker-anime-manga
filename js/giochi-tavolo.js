@@ -228,6 +228,7 @@ function renderListGiochi() {
             <td data-label="Stato"><span class="status-badge ${statoBadgeGioco_(item.stato)}">${escapeHtmlLog(item.stato)}</span></td>
             <td class="td-azioni" style="text-align: center; white-space:nowrap;">
                 ${infoBtn}
+                <button class="action-icon-btn" onclick="condividiOpera('giochi', ${item.id})" title="Condividi la scheda">📤</button>
                 <button class="action-icon-btn btn-modifica" onclick="apriModificaGioco(${item.id})" title="Modifica">✏️</button>
                 <button class="action-icon-btn btn-elimina" onclick="rimuoviGioco(${item.id})" title="Elimina">🗑️</button>
             </td>
@@ -318,6 +319,28 @@ document.getElementById('btnNuovoGioco').onclick = function() {
 };
 
 document.getElementById('inpTipoGiochi').onchange = aggiornaCampoBaseGiochi_;
+
+// Richiesta 75: "Aggiungi alla mia lista" da una scheda condivisa (solo per
+// Yuri, l'unico con la sezione): modulo già compilato, copertina BGG compresa.
+function precompilaGiocoDaScheda_(d) {
+    const pre = d.pre || {};
+    document.getElementById('btnNuovoGioco').click();
+    datiBggGioco_ = {
+        id: pre.bggId || null, copertina: d.immagine || '', miniatura: pre.miniatura || '',
+        baseBggId: pre.baseBggId || null, baseTitolo: pre.baseTitolo || ''
+    };
+    document.getElementById('inpTitoloGiochi').value = d.titolo || '';
+    document.getElementById('inpTipoGiochi').value = pre.tipoGioco === 'espansione' ? 'espansione' : 'gioco';
+    document.getElementById('inpBaseGiochi').value = pre.baseTitolo || '';
+    document.getElementById('inpGiocMinGiochi').value = pre.giocMin || '';
+    document.getElementById('inpGiocMaxGiochi').value = pre.giocMax || '';
+    document.getElementById('inpDurMinGiochi').value = pre.durMin || '';
+    document.getElementById('inpDurMaxGiochi').value = pre.durMax || '';
+    document.getElementById('inpEtaGiochi').value = pre.eta || '';
+    aggiornaCampoBaseGiochi_();
+    aggiornaCopertinaModuloGiochi_();
+}
+window.precompilaGiocoDaScheda_ = precompilaGiocoDaScheda_;
 
 window.apriModificaGioco = function(id) {
     const item = giochiList.find(function(g) { return g.id === id; });

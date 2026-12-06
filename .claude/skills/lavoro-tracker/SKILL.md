@@ -10,9 +10,18 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 
 ## Il progetto in breve
 
-- Sito statico senza build: `index.html`, `css/style.css` e 10 file JS caricati in quest'ordine:
-  `state-ui`, `anime-all`, `serie-tv`, `manga`, `libri-patch`, `cinema`, `giochi-tavolo`, `main`,
-  `jellyfin`, `config-auth`.
+- Sito statico senza build: `index.html`, `css/style.css` e 11 file JS caricati in quest'ordine:
+  `state-ui`, `anime-all`, `serie-tv`, `manga`, `libri-patch`, `cinema`, `condividi`,
+  `giochi-tavolo`, `main`, `jellyfin`, `config-auth`.
+- **Condividi** (Richiesta 75, `js/condividi.js`): bottone 📤 su ogni riga (🔗 è già della coda
+  Jellyfin). Salva una copia della scheda nella tabella `condivisioni` e dà un link `?s=CODICE`
+  (10 caratteri casuali) che scade dopo 30 giorni. **Nella copia solo dati generici dell'opera:
+  mai voto, note, preferito, priorità, acquistato, avanzamento o date di visione.** Il link si
+  apre anche senza account: la lettura passa dalla Edge Function `condivisione` (azione `leggi`,
+  chiave di servizio), mai da una policy o da una funzione SECURITY DEFINER aperta ad `anon`
+  (l'advisor la segnala e permetterebbe di sfogliare le schede degli altri). "Aggiungi alla mia
+  lista" riusa le funzioni ＋ dei suggerimenti 💡 (`suggAggiungi*_`) e `precompila*DaScheda_`.
+  Una colonna nuova "generica" in una tabella va aggiunta anche in `costruisciSchedaCondivisa_`.
 - **Jellyfin** (Richiesta 74): la Edge Function `jellyfin-webhook` fa avanzare episodi e film da
   sola quando l'owner finisce qualcosa su Jellyfin; il suo codice e le sue regole stanno nel
   progetto `jellyfin-connector` (skill `lavoro-jellyfin`). Replica le scritture di
@@ -26,7 +35,7 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 - Online: https://djkata94.github.io/tracker-anime-manga/ (GitHub Pages dal ramo `main`,
   repo pubblica `djkata94/tracker-anime-manga`). **Un push su main va subito online.**
 - Backend Supabase, ref `jcclzcyezqbhmxptlnoo`. RLS "solo le proprie righe" su tutte le tabelle.
-  Edge Function: `tmdb-proxy`, `hardcover-proxy`, `tracker-feed`, `bgg-proxy` (in
+  Edge Function: `tmdb-proxy`, `hardcover-proxy`, `tracker-feed`, `bgg-proxy`, `condivisione` (in
   `supabase/functions/`, tranne `hardcover-proxy`), più `jellyfin-webhook` (codice nel progetto
   `jellyfin-connector`).
 - `tracker-feed` (per la Dashboard personale, sola lettura, token `X-Feed-Token`) ha due usi: il
