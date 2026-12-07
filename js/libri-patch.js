@@ -1240,6 +1240,11 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.2.5', titolo: 'Netflix e Prime nel tracker', data: '07/12/2026', punti: [
+                'Solo per l\'account di Gabriele: quello che guardi su Netflix e Prime Video (anche dalla TV) arriva nel tracker passando da Trakt, con l\'orario in cui hai iniziato a guardarlo.',
+                'Il collegamento a Trakt si fa una volta dal pulsante 🔗 Da collegare: compare con un "!" finché Trakt non è collegato.',
+                'Per ora ogni visione di Netflix e Prime aspetta il tuo ✔ Conferma nella stessa lista: gli episodi già segnati non ricompaiono, e il tracker controlla le novità ogni volta che lo apri.'
+            ] },
             { v: '1.2.4', titolo: 'Condividi un\'opera', data: '06/12/2026', punti: [
                 'Nuovo bottone 📤 su ogni riga di tutte le sezioni: prepara un messaggio come "📚 Gabriele ti consiglia: …" con il link e, dal telefono, la copertina. Puoi mandarlo con WhatsApp o copiare il link.',
                 'Chi apre il link vede la scheda dell\'opera (copertina, trama, generi, volumi o stagioni, piattaforme) anche senza account. Il tuo voto, le note e i tuoi progressi non vengono mai condivisi.',
