@@ -169,6 +169,11 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   2. `apply_migration` con un nome in snake_case, senza id scritti a mano;
   3. `get_advisors` (security). L'avviso "Leaked Password Protection" è noto: non riproporlo.
 - Le RLS "solo le proprie righe" coprono tutte le operazioni, DELETE compreso.
+- **Tabelle nuove: i permessi non arrivano da soli** (scoperto il 07/12/2026). In questo
+  progetto una tabella creata da migrazione non dà `SELECT`/`INSERT`/... a `authenticated`:
+  il sito riceve 403 anche con le policy giuste. Nella migrazione scrivi il `grant` che serve
+  (es. `grant select on public.x to authenticated;`) e nella prova controlla la lettura con
+  `set local role authenticated` + `request.jwt.claims`, non solo con la chiave di servizio.
 - Mai salvare password, chiavi o token in memoria, nei file o nei messaggi.
 
 ## 6. Provare in locale
