@@ -3187,6 +3187,14 @@ a.action-icon-btn { text-decoration: none; display: inline-flex; align-items: ce
 .jf-collega input { width: 64px; }
 .jf-azioni { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .jf-azioni .btn, .jf-collega .btn { padding: 7px 12px; font-size: 12.5px; }
+/* Netflix e Prime tramite Trakt (Richiesta 76) */
+.jf-trakt { border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.06); }
+.jf-trakt a { color: var(--accent); }
+.jf-codice {
+    font-family: 'Courier New', monospace; font-size: 24px; font-weight: 700; letter-spacing: 4px;
+    text-align: center; padding: 8px; border: 1px dashed var(--border-color); border-radius: 10px;
+    user-select: all;
+}
 @media (max-width: 768px) {
     .jf-collega select:first-child { flex-basis: 100%; }
     .jf-azioni { justify-content: flex-start; }

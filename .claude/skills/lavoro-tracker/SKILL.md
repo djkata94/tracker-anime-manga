@@ -29,6 +29,10 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   `toggleVisioneCinemaSB_`: **se cambiano qui, va aggiornata anche lei** (`regole.ts`/`elabora.ts`).
   Nel sito c'è solo la coda "🔗 Da collegare" (`js/jellyfin.js`, solo owner), che legge
   `jellyfin_eventi` e fa le azioni chiamando la funzione.
+  Dalla Richiesta 76 la stessa funzione legge anche **Netflix e Prime tramite Trakt**: il sito
+  chiama l'azione `trakt` a ogni apertura (al massimo ogni 15 minuti) e nella finestra 🔗 ci sono
+  il riquadro di collegamento a Trakt e il pulsante "✔ Conferma" per le visioni `da_confermare`.
+  Il pulsante 🔗 resta visibile con "!" finché Trakt non è collegato.
 - Due account: l'owner (`OWNER_USER_ID`) e Yuri (`YURI_USER_ID`, in `config-auth.js`). Cose
   visibili a uno solo (pulsante Drive per l'owner, sezione 🎲 Giochi da Tavolo per Yuri) si
   mostrano o nascondono in `mostraApp_`: è solo estetica, i dati li protegge la RLS.
