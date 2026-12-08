@@ -3,7 +3,7 @@
 //   + NETFLIX E PRIME TRAMITE TRAKT (Richiesta 76)
 // ==========================================
 // Quando Gabriele finisce un episodio o un film su Jellyfin, la Edge Function
-// jellyfin-webhook (progetto jellyfin-connector) fa avanzare il tracker da sola.
+// jellyfin-webhook (progetto streaming-connector) fa avanzare il tracker da sola.
 // Se non riconosce l'opera con sicurezza, l'evento resta "in coda": qui la si
 // vede e la si collega, ignora o riprova. Le azioni le fa la Edge Function
 // (stesse regole del sito, orario della visione di Jellyfin); il sito legge

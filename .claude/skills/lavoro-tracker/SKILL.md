@@ -24,7 +24,7 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   Una colonna nuova "generica" in una tabella va aggiunta anche in `costruisciSchedaCondivisa_`.
 - **Jellyfin** (Richiesta 74): la Edge Function `jellyfin-webhook` fa avanzare episodi e film da
   sola quando l'owner finisce qualcosa su Jellyfin; il suo codice e le sue regole stanno nel
-  progetto `jellyfin-connector` (skill `lavoro-jellyfin`). Replica le scritture di
+  progetto `streaming-connector` (skill `lavoro-streaming`). Replica le scritture di
   `updateStagioneVistiSerieTvSB_`, `updateEpisodioVistiSB_`, `ricalcolaSincronizzaELogga*SB_` e
   `toggleVisioneCinemaSB_`: **se cambiano qui, va aggiornata anche lei** (`regole.ts`/`elabora.ts`).
   Nel sito c'è solo la coda "🔗 Da collegare" (`js/jellyfin.js`, solo owner), che legge
@@ -41,7 +41,7 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 - Backend Supabase, ref `jcclzcyezqbhmxptlnoo`. RLS "solo le proprie righe" su tutte le tabelle.
   Edge Function: `tmdb-proxy`, `hardcover-proxy`, `tracker-feed`, `bgg-proxy`, `condivisione` (in
   `supabase/functions/`, tranne `hardcover-proxy`), più `jellyfin-webhook` (codice nel progetto
-  `jellyfin-connector`).
+  `streaming-connector`).
 - `tracker-feed` (per la Dashboard personale, sola lettura, token `X-Feed-Token`) ha due usi: il
   riassunto (senza parametri) e la **scheda di un'opera** (`?tipo=anime|serie|manga|film|libro&titolo=`,
   `detail.ts`), che la Dashboard chiede solo al clic e mostra nella sua scheda laterale. La scheda
