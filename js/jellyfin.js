@@ -21,7 +21,11 @@ let traktJellyfin_ = null;       // ultimo stato di Trakt dalla Edge Function
 let traktUltimaChiamata_ = 0;    // per non chiamare Trakt più di una volta ogni 15 minuti
 let traktInCorso_ = null;        // lettura di Trakt in corso (una alla volta)
 let traktAttesa_ = null;         // timer mentre si aspetta il codice su trakt.tv/activate
+let jellyfinGiro_ = null;        // controllo automatico ogni 15 minuti a tracker aperto (Richiesta 77)
 const TRAKT_OGNI_MS = 15 * 60 * 1000;
+// Il giro automatico aspetta 30 secondi in più dei 15 minuti: la Edge Function conta i 15
+// minuti dal suo ultimo controllo, e senza margine salterebbe un giro su due.
+const JELLYFIN_GIRO_MS = TRAKT_OGNI_MS + 30 * 1000;
 
 function escJf_(s) {
     return String(s === undefined || s === null ? '' : s)
@@ -49,8 +53,9 @@ function traktDaCollegare_() {
     return !!traktJellyfin_ && (traktJellyfin_.trakt === 'da_collegare' || traktJellyfin_.trakt === 'in_attesa');
 }
 
-// Numero di eventi in coda: pulsante e numerino visibili solo se ce ne sono
-// (o se Trakt è da collegare: in quel caso il numerino è "!").
+// Pulsante 🔗 sempre visibile per l'owner (Richiesta 77: da lì c'è "↻ Controlla ora").
+// Il numerino rosso c'è solo se qualcosa è in coda (o se Trakt è da collegare: "!").
+// La coda si allunga a ogni lettura: un evento esce solo quando lo si collega o ignora.
 async function aggiornaBadgeJellyfin() {
     const btn = document.getElementById('btnJellyfin');
     const badge = document.getElementById('jellyfinBadge');
@@ -68,14 +73,25 @@ async function aggiornaBadgeJellyfin() {
             .select('id', { count: 'exact', head: true }).eq('stato', 'in_coda');
         if (res.error) throw res.error;
         const n = res.count || 0;
-        btn.style.display = n > 0 || traktDaCollegare_() ? '' : 'none';
+        btn.style.display = '';
+        badge.style.display = n > 0 || traktDaCollegare_() ? '' : 'none';
         badge.innerText = n > 9 ? '9+' : (n > 0 ? String(n) : '!');
     } catch (err) {
         console.warn('Coda Jellyfin non disponibile: ' + (err && err.message ? err.message : err));
         btn.style.display = 'none';
     }
     aggiornaPallinoMenu_();
-    if (owner) controllaTraktJellyfin_(false);
+    if (owner) {
+        avviaGiroJellyfin_();
+        controllaTraktJellyfin_(false);
+    }
+}
+
+// Controllo automatico a tracker aperto: ogni 15 minuti rilegge la coda e Trakt,
+// senza ricaricare la pagina. Uno solo, anche se aggiornaBadgeJellyfin gira più volte.
+function avviaGiroJellyfin_() {
+    if (jellyfinGiro_) return;
+    jellyfinGiro_ = setInterval(aggiornaBadgeJellyfin, JELLYFIN_GIRO_MS);
 }
 
 // Ricontrolla quando si torna sulla scheda (un episodio finito nel frattempo).

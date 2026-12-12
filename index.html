@@ -102,7 +102,7 @@
         <div id="navStrumenti" class="nav-strumenti">
             <button id="btnPatchNotes" class="btn btn-nav" onclick="apriPatchNotes()"><span class="nav-ico">📝</span><span class="nav-nome">Patch notes</span><span id="patchNotesBadge" class="patch-badge" style="display:none;">0</span></button>
             <!-- 🔗 Da collegare (Richiesta 74): eventi di Jellyfin non riconosciuti. Solo per l'owner e solo se ce ne sono (js/jellyfin.js) -->
-            <button type="button" id="btnJellyfin" class="btn btn-nav" onclick="apriCodaJellyfin()" title="Episodi e film visti su Jellyfin da collegare al tracker" style="display:none;"><span class="nav-ico">🔗</span><span class="nav-nome">Da collegare</span><span id="jellyfinBadge" class="patch-badge">0</span></button>
+            <button type="button" id="btnJellyfin" class="btn btn-nav" onclick="apriCodaJellyfin()" title="Episodi e film visti su Jellyfin, Netflix e Prime da collegare al tracker" style="display:none;"><span class="nav-ico">🔗</span><span class="nav-nome">Da collegare</span><span id="jellyfinBadge" class="patch-badge">0</span></button>
             <!-- 🗄️ Apri Database: solo per l'owner (config-auth.js); l'href lo imposta cinema.js -->
             <a id="driveShortcutBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-nav is-loading" title="Apri le tabelle su Supabase" style="display:none;"><span class="nav-ico">🗄️</span><span class="nav-nome">Apri Database</span></a>
             <button type="button" id="btnEsportaMenu" class="btn btn-nav" onclick="esportaDatiUtente()" title="Scarica un file con tutti i tuoi dati (backup)"><span class="nav-ico">💾</span><span class="nav-nome esporta-testo">Esporta i miei dati</span></button>
@@ -1518,12 +1518,12 @@
     <script src="js/anime-all.js?v=061c1a02"></script>
     <script src="js/serie-tv.js?v=e84d2584"></script>
     <script src="js/manga.js?v=5ba429f1"></script>
-    <script src="js/libri-patch.js?v=e4ec60b2"></script>
+    <script src="js/libri-patch.js?v=8b3bec2a"></script>
     <script src="js/cinema.js?v=9dfc78fe"></script>
     <script src="js/condividi.js?v=847b9473"></script>
     <script src="js/giochi-tavolo.js?v=c0a54ec6"></script>
     <script src="js/main.js?v=f9b9d579"></script>
-    <script src="js/jellyfin.js?v=879a371a"></script>
+    <script src="js/jellyfin.js?v=5097a71b"></script>
     <script src="js/config-auth.js?v=e076f682"></script>
 
     <script>

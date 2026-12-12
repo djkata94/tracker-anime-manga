@@ -32,7 +32,10 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   Dalla Richiesta 76 la stessa funzione legge anche **Netflix e Prime tramite Trakt**: il sito
   chiama l'azione `trakt` a ogni apertura (al massimo ogni 15 minuti) e nella finestra 🔗 ci sono
   il riquadro di collegamento a Trakt e il pulsante "✔ Conferma" per le visioni `da_confermare`.
-  Il pulsante 🔗 resta visibile con "!" finché Trakt non è collegato.
+  Dalla Richiesta 77 (scelta dell'owner del 12/12/2026) il pulsante 🔗 è **sempre visibile** per
+  l'owner: il numerino rosso compare solo con qualcosa in coda ("!" se Trakt è da collegare). A
+  tracker aperto un timer rilegge coda e Trakt ogni 15 minuti e 30 secondi (i 30 secondi servono:
+  la Edge Function conta i 15 minuti dal suo ultimo controllo). La coda si allunga, non si rimpiazza.
 - Due account: l'owner (`OWNER_USER_ID`) e Yuri (`YURI_USER_ID`, in `config-auth.js`). Cose
   visibili a uno solo (pulsante Drive per l'owner, sezione 🎲 Giochi da Tavolo per Yuri) si
   mostrano o nascondono in `mostraApp_`: è solo estetica, i dati li protegge la RLS.

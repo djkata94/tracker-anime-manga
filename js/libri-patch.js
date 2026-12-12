@@ -1240,6 +1240,11 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.2.6', titolo: '🔗 sempre a portata di mano', data: '12/12/2026', punti: [
+                'Il pulsante 🔗 Da collegare adesso c\'è sempre: dentro trovi ↻ Controlla ora per leggere subito Trakt, anche quando la lista è vuota.',
+                'Con il tracker aperto, ogni 15 minuti controlla da solo Jellyfin, Netflix e Prime: se arriva qualcosa compare il numerino rosso, altrimenti resta pulito.',
+                'Le visioni nuove si aggiungono a quelle già in lista: escono solo quando le confermi, colleghi o ignori.'
+            ] },
             { v: '1.2.5', titolo: 'Netflix e Prime nel tracker', data: '07/12/2026', punti: [
                 'Solo per l\'account di Gabriele: quello che guardi su Netflix e Prime Video (anche dalla TV) arriva nel tracker passando da Trakt, con l\'orario in cui hai iniziato a guardarlo.',
                 'Il collegamento a Trakt si fa una volta dal pulsante 🔗 Da collegare: compare con un "!" finché Trakt non è collegato.',
