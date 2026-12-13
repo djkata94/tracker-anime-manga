@@ -10,9 +10,14 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 
 ## Il progetto in breve
 
-- Sito statico senza build: `index.html`, `css/style.css` e 11 file JS caricati in quest'ordine:
+- Sito statico senza build: `index.html`, `css/style.css` e 12 file JS caricati in quest'ordine:
   `state-ui`, `anime-all`, `serie-tv`, `manga`, `libri-patch`, `cinema`, `condividi`,
-  `giochi-tavolo`, `main`, `jellyfin`, `config-auth`.
+  `giochi-tavolo`, `main`, `jellyfin`, `impostazioni`, `config-auth`.
+- **Barra** (Richiesta 78): su PC in basso 🔗 (owner), ⚙️ Impostazioni ed Esci; il pannello ⚙️
+  (`#pannelloImpostazioni`) contiene account, Patch notes, Esporta, Apri Database (owner) e
+  tema. Sul telefono ⚙️ (`#btnMenuMobile`) apre il foglio con lo stesso pannello, 🔗 ed Esci.
+  Gli id dei bottoni (`btnPatchNotes`, `btnEsportaMenu`, `driveShortcutBtn`...) sono quelli di
+  sempre: il JS che li usa non è cambiato.
 - **Condividi** (Richiesta 75, `js/condividi.js`): bottone 📤 su ogni riga (🔗 è già della coda
   Jellyfin). Salva una copia della scheda nella tabella `condivisioni` e dà un link `?s=CODICE`
   (10 caratteri casuali) che scade dopo 30 giorni. **Nella copia solo dati generici dell'opera:
@@ -91,7 +96,28 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   - `file <file>` deve dire "with CRLF line terminators";
   - `node --check <file>` per ogni JS.
 
-## 4. Stile vetro (redesign v1.1.0)
+## 4. Veste "Figurine" (Richiesta 78, v1.3.0) e stile vetro sotto
+
+- La grafica è la veste **Figurine**, chiara e scura: blocco CSS "VESTE FIGURINE" in fondo a
+  `css/style.css`. Tutte le sue regole iniziano con `html[data-tema]`, così pesano più di quelle
+  del vetro (che restano sotto, inattive per i colori: `--vetro-blur: none`).
+- Colori solo dalle variabili `--fg-*` (carta, pannello, inchiostro, ombra, testo, tenue,
+  arancio, campo, linea, colori delle sezioni) e da quelle vecchie (`--text`, `--primary`...)
+  che il blocco ridefinisce per i due temi. **Mai colori scritti a mano** in regole nuove o
+  negli stili scritti nel JS: in uno dei due temi non si leggono. `--primary` è l'arancio
+  *scuro* per i testi (contrasto AA); per i riempimenti arancioni usare `--fg-arancio`.
+- Tema: `html[data-tema="chiaro|scuro"]` lo mette lo script in `<head>` prima di disegnare;
+  scelta (Automatico/Chiaro/Scuro) in `localStorage` "nt-tema", gestita da
+  `js/impostazioni.js` (anche il pannello ⚙️). Provare **sempre in tutti e due i temi**.
+- Elemento forte unico: figurine (cataloghi e copertine "In corso") storte con la proprietà
+  `rotate` (non `transform`: le animazioni d'ingresso usano già `transform`).
+- Font: Bricolage Grotesque (titoli) e Nunito Sans (testo), da Google Fonts in `index.html`.
+- Per anteprime e prove senza login: `.claude/anteprime/finto.js` (campione dei dati dell'owner
+  e finto `supabaseClient.from`), da caricare in console con fetch + eval.
+- Controllo contrasto: lo script usato nella Richiesta 78 (testi sotto 4.5:1, o 3:1 se grandi)
+  va ripassato su tutte le sezioni nei due temi dopo ogni ritocco di colori.
+
+### Stile vetro (redesign v1.1.0, struttura ancora in uso)
 
 - `backdrop-filter` rende l'elemento il contenitore dei figli `position:fixed` e crea un nuovo
   contesto di sovrapposizione: niente `backdrop-filter` annidati (es. sul `.modal`).

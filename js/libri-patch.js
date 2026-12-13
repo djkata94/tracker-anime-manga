@@ -1240,6 +1240,11 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.3.0', titolo: 'Nuova veste: Figurine', data: '13/12/2026', punti: [
+                'Il tracker cambia look: carta azzurra a quadretti, pannelli puliti e i cataloghi e le copertine "In corso" diventano figurine attaccate all\'album.',
+                'C\'è anche il tema scuro. Lo scegli da ⚙️ Impostazioni: Automatico (segue il telefono o il PC), Chiaro o Scuro. Ogni dispositivo ricorda la sua scelta.',
+                'Nuovo pulsante ⚙️ Impostazioni nella barra: dentro trovi il tuo account, le Patch notes, Esporta i miei dati e il tema. Sul telefono ⚙️ prende il posto di ⋯.'
+            ] },
             { v: '1.2.6', titolo: '🔗 sempre a portata di mano', data: '12/12/2026', punti: [
                 'Il pulsante 🔗 Da collegare adesso c\'è sempre: dentro trovi ↻ Controlla ora per leggere subito Trakt, anche quando la lista è vuota.',
                 'Con il tracker aperto, ogni 15 minuti controlla da solo Jellyfin, Netflix e Prime: se arriva qualcosa compare il numerino rosso, altrimenti resta pulito.',

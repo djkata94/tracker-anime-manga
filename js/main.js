@@ -2639,7 +2639,11 @@ function toggleMenuMobile() {
 // Esci) chiude il foglio ⋯ del telefono; il bottone ⋯ stesso no.
 document.getElementById('navbar').addEventListener('click', function (e) {
     const voce = e.target.closest('#navLinks button, #navStrumenti button, #navStrumenti a');
-    if (voce) chiudiMenuMobile();
+    // la scelta del tema lascia il foglio aperto: si vede subito il cambio (Richiesta 78)
+    if (voce && !voce.closest('.tema-opzioni') && voce.id !== 'btnImpostazioni') {
+        chiudiMenuMobile();
+        if (typeof chiudiImpostazioni === 'function') chiudiImpostazioni();
+    }
 });
 document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') chiudiMenuMobile();
