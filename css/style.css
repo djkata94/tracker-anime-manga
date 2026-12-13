@@ -3241,3 +3241,492 @@ a.action-icon-btn { text-decoration: none; display: inline-flex; align-items: ce
     .scheda-c-piattaforme { justify-content: center; }
     .condividi-azioni .condividi-btn { flex: 1 1 100%; }
 }
+
+/* =====================================================================
+   🃏 VESTE "FIGURINE" (Richiesta 78) — chiaro e scuro
+   Album di figurine: carta a quadretti, pannelli puliti con contorno e ombra
+   netta, e un solo elemento forte: cataloghi e copertine come figurine
+   attaccate (bordo bianco, leggermente storte). Titoli Bricolage Grotesque,
+   testo Nunito Sans (caricati in index.html).
+   Il tema lo mette lo script in <head> (html[data-tema="chiaro|scuro"]);
+   la scelta si cambia dal pannello ⚙️ (js/impostazioni.js).
+   Tutte le regole iniziano con html[data-tema]: pesano un po' più di quelle
+   del vetro qui sopra e le sostituiscono senza toccarle. !important solo
+   dove il vetro lo usava già o dove c'è uno stile scritto nel codice.
+   Colori chiaro: Cielo #D7E5F6, Notte #1E2A44, Arancio #FF7A1F, Rosa
+   #D9346F, Menta #0E8C7B, Bianco. Scuro: Lavagna #121A2C, Pannello #1C2640,
+   testo #E8EEF8, contorni #3B4B72, ombra #060A14, Arancio #FF8A3D.
+   ===================================================================== */
+html[data-tema] {
+    --fg-carta: #D7E5F6;
+    --fg-griglia: rgba(30, 42, 68, 0.07);
+    --fg-pannello: #FFFFFF;
+    --fg-pannello-2: #EEF4FB;
+    --fg-inchiostro: #1E2A44;
+    --fg-ombra: #1E2A44;
+    --fg-figurina: #FFFFFF;
+    --fg-testo: #1E2A44;
+    --fg-tenue: #56637F;
+    --fg-arancio: #FF7A1F;
+    --fg-su-arancio: #1E2A44;
+    --fg-rosa: #C42A63;
+    --fg-campo: #FFFFFF;
+    --fg-testata: #1E2A44;
+    --fg-su-testata: #FFFFFF;
+    --fg-velo: rgba(30, 42, 68, 0.45);
+    --fg-linea: #D3DEEC;
+    /* figurine delle sezioni */
+    --fg-anime: #8EC5FF;
+    --fg-serietv: #C3B4FF;
+    --fg-manga: #FFB27D;
+    --fg-libri: #8FE0CF;
+    --fg-cinema: #FF9FC4;
+    --fg-giochi: #FFE08A;
+
+    /* le variabili del vetro diventano quelle delle figurine */
+    --bg-dark: var(--fg-carta);
+    --bg-dark-2: var(--fg-pannello-2);
+    --surface: var(--fg-pannello);
+    --surface-solid: var(--fg-pannello);
+    --surface-hover: var(--fg-pannello-2);
+    --border-color: var(--fg-linea);
+    --text: var(--fg-testo);
+    --text-muted: var(--fg-tenue);
+    /* --primary colora anche testi piccoli (generi, numeri): arancio scuro leggibile su bianco;
+       i riempimenti arancioni usano --fg-arancio */
+    --primary: #B84E00;
+    --primary-glow: rgba(255, 122, 31, 0.28);
+    --accent: var(--fg-rosa);
+    --accent-glow: rgba(196, 42, 99, 0.22);
+    --info: #2563C9;
+    --info-glow: rgba(37, 99, 201, 0.2);
+    --success: #0E8C7B;
+    --warning: #B26A00;
+    --danger: #D23C4F;
+    --radius: 18px;
+    --vetro: var(--fg-pannello);
+    --vetro-forte: var(--fg-pannello-2);
+    --vetro-bordo: var(--fg-inchiostro);
+    --vetro-luce: transparent;
+    --vetro-blur: none;
+    --vetro-ombra: 3px 3px 0 var(--fg-ombra);
+    --finestra-sfondo: var(--fg-pannello);
+    --finestra-blur: none;
+    --finestra-ombra: 6px 6px 0 var(--fg-ombra);
+    --velo-sfondo: var(--fg-velo);
+    color-scheme: light;
+}
+html[data-tema="scuro"] {
+    --fg-carta: #121A2C;
+    --fg-griglia: rgba(232, 238, 248, 0.045);
+    --fg-pannello: #1C2640;
+    --fg-pannello-2: #243052;
+    --fg-inchiostro: #3B4B72;
+    --fg-ombra: #060A14;
+    --fg-figurina: #EEF3FB;
+    --fg-testo: #E8EEF8;
+    --fg-tenue: #A3B0CC;
+    --fg-arancio: #FF8A3D;
+    --fg-su-arancio: #1A1206;
+    --fg-rosa: #FF86B6;
+    --fg-campo: #141D33;
+    --fg-testata: #243052;
+    --fg-su-testata: #E8EEF8;
+    --fg-velo: rgba(4, 7, 14, 0.72);
+    --fg-linea: #2C3858;
+    --primary: #FFA36B;
+    --primary-glow: rgba(255, 138, 61, 0.3);
+    --accent-glow: rgba(255, 134, 182, 0.25);
+    --info: #79AEFF;
+    --success: #3DD6BC;
+    --warning: #FFC24D;
+    --danger: #FF7083;
+    color-scheme: dark;
+}
+
+/* ---------- pagina ---------- */
+html[data-tema] body {
+    font-family: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--fg-testo);
+    background-color: var(--fg-carta);
+    background-image:
+        linear-gradient(var(--fg-griglia) 1px, transparent 1px),
+        linear-gradient(90deg, var(--fg-griglia) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-attachment: scroll;
+}
+html[data-tema] body::before { display: none; }
+html[data-tema] h1, html[data-tema] h2, html[data-tema] h3,
+html[data-tema] .home-titolo, html[data-tema] .modal-header h2 {
+    font-family: 'Bricolage Grotesque', 'Nunito Sans', sans-serif;
+    font-weight: 800;
+    color: var(--fg-testo) !important;
+    letter-spacing: -0.3px;
+}
+html[data-tema] .home-titolo { font-size: 34px !important; }
+html[data-tema] .home-sottotitolo { color: var(--fg-tenue) !important; }
+html[data-tema] .media-title, html[data-tema] .ep-log-titolo,
+html[data-tema] .contiene-schede.schede-log .td-log-titolo { color: var(--fg-testo); }
+html[data-tema] a { color: inherit; }
+html[data-tema] :focus-visible { outline: 3px solid var(--fg-arancio); outline-offset: 2px; }
+
+/* ---------- barra ---------- */
+html[data-tema] #navbar {
+    border: 2px solid var(--fg-inchiostro);
+    box-shadow: 3px 3px 0 var(--fg-ombra);
+    border-radius: 20px;
+}
+html[data-tema] #navbar::before { background: var(--fg-pannello); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-tema] #navbar .btn-nav { color: var(--fg-testo); }
+html[data-tema] #navbar .btn-nav:hover { background: var(--fg-pannello-2); }
+html[data-tema] #navbar .nav-links.con-indicatore .btn-nav.active-view,
+html[data-tema] #navbar .nav-links.con-indicatore .btn-nav.active-view:hover { background: transparent; border-color: transparent; box-shadow: none; }
+html[data-tema] #navbar .nav-indicatore {
+    background: var(--fg-arancio);
+    border: 2px solid var(--fg-inchiostro);
+    box-shadow: 2px 2px 0 var(--fg-ombra);
+}
+html[data-tema] #navbar .btn-nav.active-view { background: var(--fg-arancio); border-color: var(--fg-inchiostro); box-shadow: none; }
+@media (min-width: 769px) {
+    html[data-tema] #navbar .nav-nome {
+        background: var(--fg-pannello);
+        border: 2px solid var(--fg-inchiostro);
+        box-shadow: 3px 3px 0 var(--fg-ombra);
+        color: var(--fg-testo);
+    }
+}
+
+/* ---------- pannello ⚙️ Impostazioni ---------- */
+#navbar .pannello-impostazioni { display: none; }
+#navbar .impostazioni-titolo {
+    font-family: 'Bricolage Grotesque', 'Nunito Sans', sans-serif;
+    font-weight: 800; font-size: 17px; padding: 2px 6px 6px; color: var(--text);
+}
+#navbar .tema-scelta { display: flex; flex-direction: column; gap: 8px; padding: 10px 6px 4px; border-top: 1px solid var(--border-color); margin-top: 4px; }
+#navbar .tema-etichetta { font-size: 14px; font-weight: 700; color: var(--text); }
+#navbar .tema-opzioni { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 12px; border: 2px solid var(--vetro-bordo); background: var(--surface-hover); }
+#navbar .tema-opzioni button {
+    border: 0; border-radius: 9px; padding: 8px 4px; font: inherit; font-size: 12.5px; font-weight: 700;
+    background: transparent; color: var(--text-muted); cursor: pointer;
+}
+#navbar .tema-opzioni button[aria-checked="true"] { background: var(--fg-arancio, var(--primary)); color: var(--fg-su-arancio, #fff); }
+#navbar #pannelloImpostazioni .btn-nav {
+    width: 100%; height: auto; justify-content: flex-start; padding: 11px 12px;
+    font-size: 15px; font-weight: 700; border-radius: 12px;
+}
+#navbar #pannelloImpostazioni .nav-nome {
+    position: static; opacity: 1; transform: none; padding: 0; border: 0; box-shadow: none; background: none;
+    font-size: 15px; pointer-events: auto; color: inherit;
+}
+#navbar #pannelloImpostazioni .nav-ico { font-size: 19px; }
+#navbar #pannelloImpostazioni .patch-badge { position: static; margin-left: auto; }
+#navbar #pannelloImpostazioni #loggedUserEmail {
+    display: flex; width: auto; height: auto; justify-content: flex-start; gap: 8px;
+    padding: 4px 12px 8px; font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere;
+}
+#navbar #pannelloImpostazioni #loggedUserEmail:empty { display: none; }
+#navbar #pannelloImpostazioni #loggedUserEmail .nav-ico { font-size: 15px; }
+#navbar #pannelloImpostazioni #loggedUserEmail .nav-nome { font-size: 13px; }
+#navbar #btnImpostazioni .hamburger-dot { top: 6px; right: 6px; }
+@media (min-width: 769px) {
+    #navbar .nav-strumenti { position: relative; }
+    #navbar.impostazioni-aperte .pannello-impostazioni {
+        display: flex; flex-direction: column; gap: 2px;
+        position: absolute; left: calc(100% + 18px); bottom: 0; width: 288px; z-index: 600;
+        padding: 12px; border-radius: 18px;
+        background: var(--fg-pannello, var(--surface-solid));
+        border: 2px solid var(--vetro-bordo);
+        box-shadow: 6px 6px 0 var(--fg-ombra, rgba(0, 0, 0, 0.4));
+    }
+    #navbar.impostazioni-aperte #btnImpostazioni { background: var(--surface-hover); }
+}
+@media (max-width: 768px) {
+    /* il foglio ⚙️ del telefono: prima il pannello, poi 🔗 ed Esci */
+    #navbar #btnImpostazioni { display: none; }
+    #navbar .pannello-impostazioni { display: flex; flex-direction: column; gap: 2px; order: -1; }
+    #navbar .nav-strumenti #btnJellyfin, #navbar .nav-strumenti #btnLogout { order: 2; }
+    html[data-tema] #navbar .nav-strumenti {
+        background: var(--fg-pannello);
+        border: 2px solid var(--fg-inchiostro);
+        box-shadow: 4px 4px 0 var(--fg-ombra);
+    }
+    html[data-tema] #navbar.menu-open .nav-backdrop { background: var(--fg-velo); }
+    html[data-tema] #navbar.menu-open .nav-altro { background: var(--fg-arancio); border-color: var(--fg-inchiostro); }
+}
+
+/* ---------- pannelli: carta pulita con contorno e ombra netta ---------- */
+html[data-tema] #homeView .global-search-box,
+html[data-tema] #homeView .home-progress-widget,
+html[data-tema] #homeView .system-log-widget,
+html[data-tema] .vista-vetro .stat-block,
+html[data-tema] .vista-vetro .filter-bar,
+html[data-tema] #cinemaView .cinema-widget {
+    background: var(--fg-pannello);
+    border: 2px solid var(--fg-inchiostro);
+    border-radius: 18px;
+    box-shadow: 3px 3px 0 var(--fg-ombra);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+@media (min-width: 769px) {
+    html[data-tema] .vista-vetro .table-container {
+        background: var(--fg-pannello);
+        border: 2px solid var(--fg-inchiostro);
+        border-radius: 18px;
+        box-shadow: 3px 3px 0 var(--fg-ombra);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+html[data-tema] #homeView .system-log-widget::before,
+html[data-tema] #homeView .home-progress-widget::before,
+html[data-tema] #cinemaView .cinema-widget::before,
+html[data-tema] .vista-vetro .table-container::before {
+    background: var(--fg-pannello);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+html[data-tema] .home-progress-title,
+html[data-tema] .system-log-title {
+    font-family: 'Bricolage Grotesque', 'Nunito Sans', sans-serif;
+    font-weight: 800; font-size: 17px; letter-spacing: -0.2px; text-transform: none;
+    color: var(--fg-testo);
+}
+html[data-tema] .stat-label { color: var(--fg-tenue); letter-spacing: 0.3px; }
+html[data-tema] .stat-value { font-family: 'Bricolage Grotesque', 'Nunito Sans', sans-serif; font-weight: 800; color: var(--fg-testo); }
+html[data-tema] .global-search-input { color: var(--fg-testo); background: transparent; border: 0; }
+html[data-tema] .log-timestamp, html[data-tema] .progress-card-progress { color: var(--fg-tenue); }
+html[data-tema] .log-title-highlight { color: var(--fg-rosa); }
+html[data-tema] .log-text { color: var(--fg-testo); }
+html[data-tema] .system-log-item {
+    background: var(--fg-pannello-2);
+    border: 2px solid var(--fg-inchiostro);
+    border-radius: 12px;
+}
+
+/* ---------- elemento forte: le figurine ---------- */
+html[data-tema] #homeView .cat-tile {
+    background: var(--fg-figurina);
+    border: 6px solid var(--fg-figurina);
+    outline: 2px solid var(--fg-inchiostro);
+    border-radius: 14px;
+    box-shadow: 5px 5px 0 var(--fg-ombra);
+    color: #1E2A44;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: rotate 0.18s ease, scale 0.18s ease;
+}
+html[data-tema] #homeView .cat-tile::before { opacity: 1; border-radius: 8px; }
+html[data-tema] #homeView .cat-tile:hover::before { opacity: 1; }
+html[data-tema] #homeView .btn-anime.cat-tile::before   { background: var(--fg-anime); }
+html[data-tema] #homeView .btn-serietv.cat-tile::before { background: var(--fg-serietv); }
+html[data-tema] #homeView .btn-manga.cat-tile::before   { background: var(--fg-manga); }
+html[data-tema] #homeView .btn-libri.cat-tile::before   { background: var(--fg-libri); }
+html[data-tema] #homeView .btn-cinema.cat-tile::before  { background: var(--fg-cinema); }
+html[data-tema] #homeView .btn-giochi.cat-tile::before  { background: var(--fg-giochi); }
+html[data-tema] #homeView .bento-cataloghi .cat-tile:nth-child(odd) { rotate: -1.6deg; }
+html[data-tema] #homeView .bento-cataloghi .cat-tile:nth-child(even) { rotate: 1.2deg; }
+html[data-tema] #homeView .bento-cataloghi .cat-tile:hover,
+html[data-tema] #homeView .bento-cataloghi .cat-tile:focus-visible { rotate: 0deg; scale: 1.03; }
+html[data-tema] #homeView .cat-nome { font-family: 'Bricolage Grotesque', 'Nunito Sans', sans-serif; font-weight: 800; font-size: 18px; color: #1E2A44; }
+html[data-tema] #homeView .cat-num { color: #1E2A44; font-family: 'Nunito Sans', sans-serif; font-weight: 800; }
+html[data-tema] .progress-card,
+html[data-tema] #homeView .progress-card,
+html[data-tema] #homeView .home-progress-widget .progress-card {
+    background: var(--fg-figurina);
+    border: 5px solid var(--fg-figurina);
+    outline: 2px solid var(--fg-inchiostro);
+    border-radius: 12px;
+    box-shadow: 4px 4px 0 var(--fg-ombra);
+}
+html[data-tema] .progress-card .progress-card-title { color: #1E2A44; }
+html[data-tema] .progress-card .progress-card-progress { color: #56637F; }
+html[data-tema] .progress-card-banner { border-radius: 7px; }
+html[data-tema] #homeView .home-progress-list { padding: 8px 8px 14px; gap: 16px; }
+html[data-tema] #homeView .bento-incorso .progress-card:nth-child(odd) { rotate: -1.2deg; }
+html[data-tema] #homeView .bento-incorso .progress-card:nth-child(even) { rotate: 1deg; }
+@media (prefers-reduced-motion: reduce) {
+    html[data-tema] #homeView .cat-tile { transition: none; }
+}
+
+/* ---------- badge ---------- */
+html[data-tema] .log-badge,
+html[data-tema] .progress-card-badge,
+html[data-tema] .type-badge {
+    border-radius: 999px;
+    border: 1.5px solid var(--fg-inchiostro);
+    color: #1E2A44;
+    background: #FFE2CC;
+}
+html[data-tema] .log-badge-anime, html[data-tema] .progress-card-badge.log-badge-anime { background: var(--fg-anime); }
+html[data-tema] .log-badge-serietv { background: var(--fg-serietv); }
+html[data-tema] .log-badge-manga { background: var(--fg-manga); }
+html[data-tema] .log-badge-libri { background: var(--fg-libri); }
+html[data-tema] .log-badge-cinema { background: var(--fg-cinema); }
+html[data-tema] .status-badge { border-radius: 999px; border-width: 1.5px; font-weight: 800; }
+
+/* ---------- controlli ---------- */
+html[data-tema] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.global-search-input),
+html[data-tema] select,
+html[data-tema] textarea {
+    background-color: var(--fg-campo);
+    color: var(--fg-testo);
+    border-color: var(--fg-inchiostro);
+}
+html[data-tema] .filter-bar input, html[data-tema] .filter-bar select,
+html[data-tema] .vista-vetro .filter-bar input, html[data-tema] .vista-vetro .filter-bar select,
+html[data-tema] .vista-vetro .filter-group, html[data-tema] .filter-group,
+html[data-tema] .log-filter-select {
+    background: var(--fg-campo);
+    border: 2px solid var(--fg-inchiostro);
+    color: var(--fg-testo);
+}
+html[data-tema] .modal .form-group input,
+html[data-tema] .modal .form-group select,
+html[data-tema] .modal .form-group textarea { background: var(--fg-campo); border: 2px solid var(--fg-inchiostro); }
+html[data-tema] .genres-grid-container,
+html[data-tema] .episodi-progress-outer,
+html[data-tema] .cinema-mode-switch,
+html[data-tema] #cinemaView .cinema-mode-switch { background: var(--fg-pannello-2); border-color: var(--fg-inchiostro); }
+html[data-tema] .cinema-mode-opt.active { color: var(--fg-su-arancio); }
+html[data-tema] .filter-btn { color: var(--fg-testo); }
+html[data-tema] .filter-btn.active { background: var(--fg-arancio); color: var(--fg-su-arancio); box-shadow: none; }
+html[data-tema] .btn-reset-filters {
+    background: var(--fg-pannello); color: var(--fg-testo); border: 2px solid var(--fg-inchiostro); border-radius: 999px;
+}
+html[data-tema] .btn-anime, html[data-tema] .btn-serietv, html[data-tema] .btn-manga,
+html[data-tema] .btn-libri, html[data-tema] .btn-cinema, html[data-tema] .btn-giochi {
+    color: #1E2A44;
+    border: 2px solid var(--fg-inchiostro);
+    box-shadow: 3px 3px 0 var(--fg-ombra);
+    border-radius: 14px;
+    font-weight: 800;
+}
+html[data-tema] .btn-anime { background: var(--fg-anime); }
+html[data-tema] .btn-serietv { background: var(--fg-serietv); }
+html[data-tema] .btn-manga { background: var(--fg-manga); }
+html[data-tema] .btn-libri { background: var(--fg-libri); }
+html[data-tema] .btn-cinema { background: var(--fg-cinema); }
+html[data-tema] .btn-giochi { background: var(--fg-giochi); }
+html[data-tema] .btn-anime:hover, html[data-tema] .btn-serietv:hover, html[data-tema] .btn-manga:hover,
+html[data-tema] .btn-libri:hover, html[data-tema] .btn-cinema:hover, html[data-tema] .btn-giochi:hover {
+    transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--fg-ombra); filter: none;
+}
+html[data-tema] .btn-danger { background: var(--danger); color: #fff; border: 2px solid var(--fg-inchiostro); }
+html[data-tema] #backToTop { background: var(--fg-arancio); color: var(--fg-su-arancio); border: 2px solid var(--fg-inchiostro); box-shadow: 3px 3px 0 var(--fg-ombra); }
+
+/* ---------- tabelle (PC) e schede (telefono) ---------- */
+html[data-tema] .table-container th,
+html[data-tema] #cinemaView .cinema-scroll-area thead th { background: var(--fg-testata); color: var(--fg-su-testata); }
+html[data-tema] .vista-vetro .table-container th { background: var(--fg-testata); color: var(--fg-su-testata); }
+html[data-tema] .table-container td { border-bottom-color: var(--fg-linea); color: var(--fg-testo); }
+html[data-tema] tbody tr:hover td { background: var(--fg-pannello-2); }
+@media (max-width: 768px) {
+    html[data-tema] .contiene-schede tr,
+    html[data-tema] .vista-vetro .contiene-schede tr {
+        background: var(--fg-pannello);
+        border: 2px solid var(--fg-inchiostro);
+        border-radius: 16px;
+        box-shadow: 3px 3px 0 var(--fg-ombra);
+    }
+    html[data-tema] .vista-vetro .contiene-schede .td-titolo,
+    html[data-tema] .vista-vetro .contiene-schede .td-azioni { border-color: var(--fg-linea); }
+    html[data-tema] tbody tr:hover td { background: transparent; }
+}
+
+/* ---------- finestre, menu, messaggi ---------- */
+html[data-tema] .modal-overlay,
+html[data-tema] #sinossiOverlay,
+html[data-tema] #anilistOverlay,
+html[data-tema] #globalSearchCinemaOverlay,
+html[data-tema] #cinemaInfoOverlay,
+html[data-tema] .patch-drawer-backdrop {
+    background: var(--fg-velo) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+html[data-tema] .modal,
+html[data-tema] #sinossiContent,
+html[data-tema] #anilistContent,
+html[data-tema] #globalSearchCinemaContent,
+html[data-tema] #cinemaInfoContent {
+    background: var(--fg-pannello) !important;
+    color: var(--fg-testo);
+    border: 2px solid var(--fg-inchiostro) !important;
+    border-radius: 20px !important;
+    box-shadow: 6px 6px 0 var(--fg-ombra) !important;
+}
+html[data-tema] .modal .modal-header { border-bottom-color: var(--fg-linea); }
+html[data-tema] .close-modal { color: var(--fg-tenue); }
+html[data-tema] .close-modal:hover { color: var(--fg-testo); }
+html[data-tema] .patch-drawer {
+    background: var(--fg-pannello);
+    border-right: 2px solid var(--fg-inchiostro);
+    box-shadow: 6px 0 0 var(--fg-ombra);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+html[data-tema] .patch-drawer-header { border-bottom-color: var(--fg-linea); }
+html[data-tema] .patch-item { border-color: var(--fg-inchiostro); background: var(--fg-pannello-2); }
+html[data-tema] .dropdown-genres,
+html[data-tema] .global-search-results,
+html[data-tema] .widget-search-results {
+    background: var(--fg-pannello);
+    border: 2px solid var(--fg-inchiostro);
+    box-shadow: 4px 4px 0 var(--fg-ombra);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+html[data-tema] .toast {
+    background: var(--fg-pannello);
+    color: var(--fg-testo);
+    border: 2px solid var(--fg-inchiostro);
+    box-shadow: 4px 4px 0 var(--fg-ombra);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+html[data-tema] select option, html[data-tema] select optgroup { background-color: var(--fg-campo); color: var(--fg-testo); }
+html[data-tema] select option:disabled { color: var(--fg-tenue); }
+
+/* ---------- pagina di accesso: stesso schema comune (R69), colori Figurine ---------- */
+html[data-tema] .accesso {
+    --accesso-da: #2B3C63;
+    --accesso-a: #1E2A44;
+    --accesso-testo: var(--fg-testo);
+    --accesso-tenue: var(--fg-tenue);
+    --accesso-scheda: var(--fg-pannello);
+    --accesso-bordo: var(--fg-inchiostro);
+    --accesso-logo-sfondo: rgba(255, 255, 255, 0.14);
+    --accesso-fuoco: var(--fg-arancio);
+}
+html[data-tema="scuro"] .accesso { --accesso-da: #243052; --accesso-a: #0D1322; }
+html[data-tema] #loginOverlay.login-vetro { background-color: var(--fg-carta); }
+html[data-tema] .accesso .accesso-scheda {
+    border: 2px solid var(--fg-inchiostro);
+    box-shadow: 6px 6px 0 var(--fg-ombra);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+html[data-tema] .login-campo { background: var(--fg-campo); border: 2px solid var(--fg-inchiostro); color: var(--fg-testo); }
+html[data-tema] .login-accedi {
+    background: var(--fg-arancio); color: var(--fg-su-arancio);
+    border: 2px solid var(--fg-inchiostro); box-shadow: 3px 3px 0 var(--fg-ombra); font-weight: 800;
+}
+/* i campi dentro una figurina (es. data di visione in Prossimi al cinema) restano chiari come la figurina */
+html[data-tema] .progress-card input,
+html[data-tema] .progress-card select { background: #FFFFFF; color: #1E2A44; border: 1.5px solid #1E2A44; color-scheme: light; }
+/* bottoni semplici (es. "🔎 Cerca" nei moduli): figurina neutra */
+html[data-tema] button.btn:not([class*="btn-"]),
+html[data-tema] a.btn:not([class*="btn-"]) {
+    background: var(--fg-pannello-2); color: var(--fg-testo);
+    border: 2px solid var(--fg-inchiostro); box-shadow: 2px 2px 0 var(--fg-ombra); border-radius: 12px; font-weight: 800;
+}
+/* foglio ⚙️ aperto sul telefono: il bottone ↑ non ci finisce sopra; voci tutte dello stesso peso */
+body.menu-mobile-aperto #backToTop { display: none !important; }
+@media (max-width: 768px) {
+    #navbar .nav-strumenti #btnJellyfin, #navbar .nav-strumenti #btnLogout { font-weight: 700; }
+}
+/* pannello Condividi: WhatsApp verde e "Aggiungi" arancio restano riconoscibili */
+html[data-tema] a.btn.condividi-whatsapp { background: #25D366; color: #0B2A17; border: 2px solid var(--fg-inchiostro); box-shadow: 2px 2px 0 var(--fg-ombra); }
+html[data-tema] .condividi-aggiungi { background: var(--fg-arancio); color: var(--fg-su-arancio); border: 2px solid var(--fg-inchiostro); }
+/* revisione UI (contrasto AA): verde e giallo degli stati più scuri sul chiaro,
+   "Abbandonata" (rosso scritto nel codice) leggibile, pillola Sala/Streaming arancio */
+html[data-tema="chiaro"] { --success: #0A7566; --warning: #8F5600; }
+html[data-tema] [style*="color:#f87171"], html[data-tema] [style*="color: #f87171"] { color: var(--danger) !important; }
+html[data-tema] .cinema-mode-switch::before { background: var(--fg-arancio); box-shadow: none; }
