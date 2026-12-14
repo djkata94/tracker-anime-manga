@@ -183,6 +183,7 @@ function renderListGiochi() {
 
     const countEl = document.getElementById('countGiochi');
     if (countEl) countEl.textContent = filtrati.length + ' di ' + giochiList.length;
+    listeEsportabili_.giochi = filtrati; // Richiesta 79: ⬇️ Esporta usa le righe mostrate
 
     filtrati.forEach(function(item) {
         const tr = document.createElement('tr');
