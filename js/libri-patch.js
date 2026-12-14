@@ -266,6 +266,7 @@ function statoBadgeLibro_(stato) {
 
             const countEl = document.getElementById('countLibri');
             if (countEl) countEl.textContent = filtered.length + ' di ' + (libriList || []).length + ' libri';
+            listeEsportabili_.libri = filtered; // Richiesta 79: ⬇️ Esporta usa le righe mostrate
 
             filtered.forEach(function(item) {
                 const tr = document.createElement('tr');
@@ -1240,6 +1241,10 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.3.1', titolo: 'Esporta la lista che stai guardando', data: '14/12/2026', punti: [
+                'In ogni sezione, accanto a ↺ Reset Filtri, c\'è il pulsante ⬇️ Esporta: scarica la lista così come la vedi, con i filtri e l\'ordine di quel momento.',
+                'PDF: impaginato con il logo, i filtri applicati, le intestazioni di colonna e le copertine. Excel: una tabella da ordinare e filtrare. TXT: un elenco da incollare dove vuoi.'
+            ] },
             { v: '1.3.0', titolo: 'Nuova veste: Figurine', data: '13/12/2026', punti: [
                 'Il tracker cambia look: carta azzurra a quadretti, pannelli puliti e i cataloghi e le copertine "In corso" diventano figurine attaccate all\'album.',
                 'C\'è anche il tema scuro. Lo scegli da ⚙️ Impostazioni: Automatico (segue il telefono o il PC), Chiaro o Scuro. Ogni dispositivo ricorda la sua scelta.',

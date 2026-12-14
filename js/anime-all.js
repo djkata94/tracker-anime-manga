@@ -1540,6 +1540,7 @@ function switchViewOra_(viewName) {
                 }
                 return tA.localeCompare(tB); // Fallback: alfabetico
             });
+            listeEsportabili_.anime = filtered; // Richiesta 79: ⬇️ Esporta usa le righe mostrate
             filtered.forEach(item => {
                 const tr = document.createElement('tr');
                 const statoOriginale = item.stato || '';

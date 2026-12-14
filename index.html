@@ -36,7 +36,7 @@
          cache 10 minuti, cambiando il valore il browser li riscarica subito.
          Non va toccato a mano: lo calcola tools/bump-version.js (qui e sugli
          script in fondo), lanciato in automatico prima di ogni commit. -->
-    <link rel="stylesheet" href="css/style.css?v=f20dca68">
+    <link rel="stylesheet" href="css/style.css?v=2dd46e27">
 
 </head>
 <body>
@@ -355,6 +355,7 @@
 			</div>
 
             <button type="button" id="btnResetFiltriAnime" class="btn-reset-filters">↺ Reset Filtri</button>
+            <button type="button" class="btn-esporta-vista" onclick="apriEsportaVista('anime')" title="Scarica la lista con i filtri di adesso (PDF, Excel o TXT)">⬇️ Esporta</button>
             <span id="countAnime" class="filter-count"></span>
         </div>
 
@@ -501,6 +502,7 @@
 			</div>
 
             <button type="button" id="btnResetFiltriSerieTv" class="btn-reset-filters">↺ Reset Filtri</button>
+            <button type="button" class="btn-esporta-vista" onclick="apriEsportaVista('serietv')" title="Scarica la lista con i filtri di adesso (PDF, Excel o TXT)">⬇️ Esporta</button>
             <span id="countSerieTv" class="filter-count"></span>
             <span class="fonte-justwatch" title="Disponibilità in Italia fornita da JustWatch tramite TMDB">Piattaforme: dati JustWatch</span>
         </div>
@@ -628,6 +630,7 @@
             </div>
 
             <button type="button" id="btnResetFiltriManga" class="btn-reset-filters">↺ Reset Filtri</button>
+            <button type="button" class="btn-esporta-vista" onclick="apriEsportaVista('manga')" title="Scarica la lista con i filtri di adesso (PDF, Excel o TXT)">⬇️ Esporta</button>
             <span id="countManga" class="filter-count"></span>
         </div>
 
@@ -727,6 +730,7 @@
             </select>
 
             <button type="button" id="btnResetFiltriGiochi" class="btn-reset-filters">↺ Reset Filtri</button>
+            <button type="button" class="btn-esporta-vista" onclick="apriEsportaVista('giochi')" title="Scarica la lista con i filtri di adesso (PDF, Excel o TXT)">⬇️ Esporta</button>
             <span id="countGiochi" class="filter-count"></span>
             <a class="powered-bgg" href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer" title="Dati e copertine da BoardGameGeek">
                 <img src="https://cf.geekdo-images.com/HZy35cmzmmyV9BarSuk6ug__small/img/gbE7sulIurZE_Tx8EQJXnZSKI6w=/fit-in/200x150/filters:strip_icc()/pic7779581.png" alt="Powered by BGG">
@@ -812,6 +816,7 @@
             <input type="search" id="searchSagaLibri" placeholder="🔍 Filtra saga..." style="max-width:170px;" autocomplete="off">
 
             <button type="button" id="btnResetFiltriLibri" class="btn-reset-filters">↺ Reset Filtri</button>
+            <button type="button" class="btn-esporta-vista" onclick="apriEsportaVista('libri')" title="Scarica la lista con i filtri di adesso (PDF, Excel o TXT)">⬇️ Esporta</button>
             <span id="countLibri" class="filter-count"></span>
         </div>
 
@@ -863,6 +868,7 @@
             <select id="filterPiattaformaCinema" title="Filtra per piattaforma di streaming"><option value="all">📺 Tutte le piattaforme</option></select>
 
             <button type="button" id="btnResetFiltriCinema" class="btn-reset-filters">↺ Reset Filtri</button>
+            <button type="button" class="btn-esporta-vista" onclick="apriEsportaVista('cinema')" title="Scarica la lista con i filtri di adesso (PDF, Excel o TXT)">⬇️ Esporta</button>
             <span id="countCinema" class="filter-count"></span>
             <span class="fonte-justwatch" title="Disponibilità in Italia fornita da JustWatch tramite TMDB">Piattaforme: dati JustWatch</span>
         </div>
@@ -1544,13 +1550,14 @@
     ==================================================================== -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
     <script src="js/state-ui.js?v=2a7043e9"></script>
-    <script src="js/anime-all.js?v=061c1a02"></script>
-    <script src="js/serie-tv.js?v=e84d2584"></script>
-    <script src="js/manga.js?v=5ba429f1"></script>
-    <script src="js/libri-patch.js?v=3acc2f53"></script>
-    <script src="js/cinema.js?v=9dfc78fe"></script>
+    <script src="js/anime-all.js?v=695e5637"></script>
+    <script src="js/serie-tv.js?v=14e554b5"></script>
+    <script src="js/manga.js?v=976884aa"></script>
+    <script src="js/libri-patch.js?v=23549860"></script>
+    <script src="js/cinema.js?v=671e66bd"></script>
+    <script src="js/esporta-vista.js?v=fddcfe0d"></script>
     <script src="js/condividi.js?v=847b9473"></script>
-    <script src="js/giochi-tavolo.js?v=c0a54ec6"></script>
+    <script src="js/giochi-tavolo.js?v=e56fdf0d"></script>
     <script src="js/main.js?v=58324202"></script>
     <script src="js/jellyfin.js?v=5097a71b"></script>
     <script src="js/impostazioni.js?v=fc4459d0"></script>

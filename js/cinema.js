@@ -373,6 +373,9 @@ function formattaDataCinemaISO_(valoreGrezzo) {
             document.getElementById('statCinemaStreaming').innerText = daVedereStreaming.length;
             document.getElementById('statCinemaVisti').innerText = vistiSala.length + vistiStreaming.length;
 
+            // Richiesta 79: ⬇️ Esporta usa le righe mostrate, nell'ordine dei pannelli
+            listeEsportabili_.cinema = daVedereCinema.concat(daVedereStreaming, vistiSala, vistiStreaming);
+
             // I pannelli degli slider vengono popolati tutti: gli switch si
             // limitano a far scorrere i track, senza ricostruire nulla.
             daVedereCinema.forEach(item => tbodyDaVedere.appendChild(costruisciRigaCinema_(item, false)));

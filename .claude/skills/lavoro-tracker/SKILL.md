@@ -10,9 +10,18 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 
 ## Il progetto in breve
 
-- Sito statico senza build: `index.html`, `css/style.css` e 12 file JS caricati in quest'ordine:
-  `state-ui`, `anime-all`, `serie-tv`, `manga`, `libri-patch`, `cinema`, `condividi`,
-  `giochi-tavolo`, `main`, `jellyfin`, `impostazioni`, `config-auth`.
+- Sito statico senza build: `index.html`, `css/style.css` e 13 file JS caricati in quest'ordine:
+  `state-ui`, `anime-all`, `serie-tv`, `manga`, `libri-patch`, `cinema`, `esporta-vista`,
+  `condividi`, `giochi-tavolo`, `main`, `jellyfin`, `impostazioni`, `config-auth`.
+  Sono script normali: due `let`/`const` globali con lo stesso nome in file diversi bloccano
+  l'intero file caricato dopo. Prima di un nome globale nuovo, cercalo in tutti i JS.
+- **⬇️ Esporta di sezione** (Richiesta 79, `js/esporta-vista.js`): pulsante nella barra filtri di
+  ogni lista; scarica PDF, Excel o TXT delle righe mostrate. Ogni `render*` di lista scrive
+  `listeEsportabili_.<sezione> = filtered` dopo aver filtrato e ordinato; le colonne stanno in
+  `ESPORTA_SEZIONI_`. **Una sezione nuova o una colonna nuova va aggiunta anche lì.** jsPDF,
+  AutoTable e SheetJS si caricano solo al primo uso, versioni fisse con `integrity`: per
+  aggiornarle ricalcola l'hash (`openssl dgst -sha384 -binary file | openssl base64 -A`).
+  Copertine scaricate con `cache: 'no-cache'` (la copia in cache delle `<img>` non ha CORS).
 - **Barra** (Richiesta 78): su PC in basso 🔗 (owner), ⚙️ Impostazioni ed Esci; il pannello ⚙️
   (`#pannelloImpostazioni`) contiene account, Patch notes, Esporta, Apri Database (owner) e
   tema. Sul telefono ⚙️ (`#btnMenuMobile`) apre il foglio con lo stesso pannello, 🔗 ed Esci.

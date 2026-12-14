@@ -316,6 +316,7 @@ filtered.sort((a, b) => {
     }
     return tA.localeCompare(tB); // Fallback: alfabetico
 });
+            listeEsportabili_.manga = filtered; // Richiesta 79: ⬇️ Esporta usa le righe mostrate
             filtered.forEach(item => {
                 const tr = document.createElement('tr');
                 const statoOriginale = item.stato || 'In corso';

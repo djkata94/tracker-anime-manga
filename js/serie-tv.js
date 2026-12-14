@@ -683,6 +683,7 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
                 if (sortVal === 'title-desc') return tB.localeCompare(tA);
                 return tA.localeCompare(tB); // default: alfabetico A-Z
             });
+            listeEsportabili_.serietv = filtered; // Richiesta 79: ⬇️ Esporta usa le righe mostrate
 
             filtered.forEach(item => {
                 const tr = document.createElement('tr');
