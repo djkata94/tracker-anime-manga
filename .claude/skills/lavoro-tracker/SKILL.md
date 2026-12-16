@@ -50,6 +50,9 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   l'owner: il numerino rosso compare solo con qualcosa in coda ("!" se Trakt è da collegare). A
   tracker aperto un timer rilegge coda e Trakt ogni 15 minuti e 30 secondi (i 30 secondi servono:
   la Edge Function conta i 15 minuti dal suo ultimo controllo). La coda si allunga, non si rimpiazza.
+  Rinominare un anime, una serie TV o un film aggiorna da solo il suo collegamento 🔗 (trigger
+  `collegamenti_segui_titolo` nel database, Richiesta 81). Un anime che su Netflix/Trakt
+  numera gli episodi di seguito tra le stagioni va collegato con "Numerazione assoluta".
 - Due account: l'owner (`OWNER_USER_ID`) e Yuri (`YURI_USER_ID`, in `config-auth.js`). Cose
   visibili a uno solo (pulsante Drive per l'owner, sezione 🎲 Giochi da Tavolo per Yuri) si
   mostrano o nascondono in `mostraApp_`: è solo estetica, i dati li protegge la RLS.
