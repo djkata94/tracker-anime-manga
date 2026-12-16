@@ -283,6 +283,10 @@ function renderCodaJellyfin_() {
         const sottoTmdb = g.film
             ? (prop.collezione ? 'Collezione TMDB: ' + escJf_(prop.collezione) + (prop.film_numero ? ' · sarebbe il Film ' + prop.film_numero : '') : '')
             : (prop.nome_tmdb && prop.nome_tmdb !== nome ? 'Su TMDB: ' + escJf_(prop.nome_tmdb) : '');
+        // Richiesta 80: l'etichetta delle stagioni nomina la piattaforma da cui arrivano gli episodi
+        const tuttiTrakt = g.eventi.every(function(ev) { return ev.fonte === 'trakt'; });
+        const nessunTrakt = g.eventi.every(function(ev) { return ev.fonte !== 'trakt'; });
+        const piattaforma = tuttiTrakt ? 'Netflix/Prime' : (nessunTrakt ? 'Jellyfin' : 'Jellyfin e Netflix/Prime');
         const eventi = g.eventi.map(function(ev) {
             const motivo = ev.dettaglio && ev.dettaglio !== primo.dettaglio ? ' <span class="jf-motivo">' + escJf_(ev.dettaglio) + '</span>' : '';
             return '<li>' + escJf_(etichettaEventoJellyfin_(ev)) + motivo + '</li>';
@@ -292,8 +296,8 @@ function renderCodaJellyfin_() {
                 '<select id="jfOpera' + i + '" onchange="cambiaOperaJellyfin(' + i + ')">' + opzioniCollegaJellyfin_(g) + '</select>' +
                 (g.film
                     ? '<label class="jf-extra" id="jfExtra' + i + '" style="display:none;">Film n° <input type="number" min="1" id="jfFilmNum' + i + '" value="' + escJf_(prop.film_numero || '') + '"></label>'
-                    : '<select class="jf-extra" id="jfExtra' + i + '" style="display:none;" title="Stagioni come Jellyfin: la stagione 5 di Jellyfin è la Stagione 5 del tracker. Numerazione assoluta: episodi contati dall\'inizio, per gli anime divisi diversamente (es. One Piece)">' +
-                        '<option value="stagioni">Stagioni come Jellyfin</option>' +
+                    : '<select class="jf-extra" id="jfExtra' + i + '" style="display:none;" title="Stagioni come ' + piattaforma + ': la stagione 5 di ' + piattaforma + ' è la Stagione 5 del tracker. Numerazione assoluta: episodi contati dall\'inizio, per gli anime divisi diversamente (es. One Piece)">' +
+                        '<option value="stagioni">Stagioni come ' + piattaforma + '</option>' +
                         '<option value="assoluta">Numerazione assoluta</option></select>') +
                 '<button type="button" class="btn btn-anime" onclick="collegaJellyfin(' + i + ')">✔ Collega</button>' +
             '</div>';
