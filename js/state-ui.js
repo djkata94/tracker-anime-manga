@@ -207,3 +207,24 @@
         }
 
         // SPA View Switcher Modificato per accendere i bottoni corretti in navbar
+
+        // ==========================================================
+        // Richiesta 82: un solo salvataggio di avanzamento alla volta
+        // (volumi dei manga, episodi degli anime, stagioni delle serie TV).
+        // Con due tocchi veloci su + il secondo salvataggio leggeva dal
+        // database il numero vecchio: un passo si perdeva e il log aveva
+        // voci doppie (es. "3 -> 4" e "3 -> 4"). Finche' il salvataggio non
+        // finisce, + e - non fanno niente e si vedono spenti
+        // (classe "avanzamento-in-salvataggio" su <html>, css/style.css).
+        // ==========================================================
+        let avanzamentoInSalvataggio_ = false;
+        function avviaSalvataggioAvanzamento_() {
+            if (avanzamentoInSalvataggio_) return false;
+            avanzamentoInSalvataggio_ = true;
+            document.documentElement.classList.add('avanzamento-in-salvataggio');
+            return true;
+        }
+        function chiudiSalvataggioAvanzamento_() {
+            avanzamentoInSalvataggio_ = false;
+            document.documentElement.classList.remove('avanzamento-in-salvataggio');
+        }

@@ -2131,6 +2131,8 @@ function switchViewOra_(viewName) {
         }
 		
         window.incrementaEpisodio = function(titolo, tipo, numero, delta) {
+            // Richiesta 82: mentre il salvataggio precedente è in corso, + e - non fanno niente
+            if (!avviaSalvataggioAvanzamento_()) return;
             const colorePrimaAutoVoto = ((animeList || []).find(function(a) { return a.titolo === titolo; }) || {}).coloreVisione || null;
             updateEpisodioVistiSB_(titolo, tipo, numero, delta)
                 .then(function(result) {
@@ -2160,6 +2162,9 @@ function switchViewOra_(viewName) {
                 })
                 .catch(function(err) {
                     showToast('❌ Errore aggiornamento episodio: ' + err.message, 'error');
+                })
+                .finally(function() {
+                    chiudiSalvataggioAvanzamento_();
                 });
         };
 

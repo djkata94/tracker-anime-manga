@@ -203,6 +203,8 @@ document.addEventListener("DOMContentLoaded", function() {
 function modificaVolumiLettiManga(titolo, delta) {
     const item = mangaList.find(x => x.titolo === titolo);
     if (!item) return;
+    // Richiesta 82: mentre il salvataggio precedente è in corso, + e - non fanno niente
+    if (!avviaSalvataggioAvanzamento_()) return;
 
     const volumiTotali = parseInt(item.volumi) || 0;
     let volumiLetti = (parseInt(item.volumiLetti) || 0) + delta;
@@ -252,6 +254,9 @@ function modificaVolumiLettiManga(titolo, delta) {
         .catch(function(err) {
             console.error("Errore aggiornamento volumi letti: ", err);
             alert("❌ Errore di sincronizzazione dei volumi letti. Ricarica la pagina.");
+        })
+        .finally(function() {
+            chiudiSalvataggioAvanzamento_();
         });
 }
 

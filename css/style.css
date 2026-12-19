@@ -3788,3 +3788,16 @@ html[data-tema] .esporta-stato { min-height: 18px; margin-top: 14px; font-size: 
 @media (prefers-reduced-motion: reduce) {
     html[data-tema] .esporta-formato { transition: none; }
 }
+
+/* =====================================================================
+   + e - SPENTI MENTRE SI SALVA (Richiesta 82, js/state-ui.js)
+   Volumi dei manga, episodi degli anime, stagioni delle serie TV: finché
+   il salvataggio non finisce i pulsanti si vedono spenti e non rispondono.
+   ===================================================================== */
+html.avanzamento-in-salvataggio .episodi-btn,
+html.avanzamento-in-salvataggio button[onclick^="modificaVolumiLettiManga"],
+html[data-tema].avanzamento-in-salvataggio .episodi-btn,
+html[data-tema].avanzamento-in-salvataggio button[onclick^="modificaVolumiLettiManga"] {
+    opacity: 0.4;
+    cursor: progress;
+}

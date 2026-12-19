@@ -1183,6 +1183,8 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
         }
 
         window.incrementaStagioneSerieTv = function(titolo, numero, delta) {
+            // Richiesta 82: mentre il salvataggio precedente è in corso, + e - non fanno niente
+            if (!avviaSalvataggioAvanzamento_()) return;
             updateStagioneVistiSerieTvSB_(titolo, numero, delta)
                 .then(function(result) {
                     if (result && result.errore) {
@@ -1200,6 +1202,9 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
                 })
                 .catch(function(err) {
                     showToast('❌ Errore aggiornamento episodio: ' + err.message, 'error');
+                })
+                .finally(function() {
+                    chiudiSalvataggioAvanzamento_();
                 });
         };
 
