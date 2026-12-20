@@ -3899,3 +3899,59 @@ html[data-tema].avanzamento-in-salvataggio .scheda-opera-btn[data-azione^="volum
 @media (prefers-reduced-motion: reduce) {
     html[data-tema] .scheda-opera-figurina { transition: none; }
 }
+
+/* =====================================================================
+   🎟️ THE SPACE CARD (Richiesta 84, js/the-space.js)
+   Quarto riquadro nel banner del Cinema (un pulsante che sembra un
+   contatore), finestra della carta e scelta dei biglietti usati (0-3).
+   ===================================================================== */
+html[data-tema] .stat-block-carta {
+    font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+html[data-tema] .vista-vetro .stat-block-carta:hover { background: var(--fg-pannello-2); }
+html[data-tema] .stat-block-carta:focus-visible { outline: 3px solid var(--fg-arancio); outline-offset: 2px; }
+html[data-tema] .stat-block-carta.senza-carta .stat-value { color: var(--primary); }
+
+.the-space-overlay { padding: 16px; box-sizing: border-box; }
+.the-space-modale { max-width: 440px; width: 100%; max-height: calc(100vh - 32px); overflow-y: auto; }
+html[data-tema] .the-space-biglietti {
+    display: flex; align-items: baseline; gap: 10px; margin: 4px 0 14px 0; padding: 14px 18px;
+    background: var(--fg-cinema); color: #1E2A44; border: 2px solid var(--fg-inchiostro); border-radius: 14px;
+}
+html[data-tema] .the-space-biglietti strong { font-family: 'Bricolage Grotesque', 'Nunito Sans', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; }
+html[data-tema] .the-space-biglietti span { font-size: 15px; font-weight: 700; }
+.the-space-numero { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+html[data-tema] .the-space-numero span { font-size: 12px; font-weight: 700; color: var(--fg-tenue); }
+html[data-tema] .the-space-numero strong { font-size: 17px; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; color: var(--fg-testo); overflow-wrap: anywhere; }
+.the-space-ricarica { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html[data-tema] .the-space-ricarica > span { font-size: 14px; font-weight: 700; color: var(--fg-testo); margin-right: 4px; }
+html[data-tema] .the-space-nota { font-size: 13px; line-height: 1.5; color: var(--fg-tenue); margin: 12px 0 0 0; }
+html[data-tema] .the-space-domanda { font-size: 15px; line-height: 1.5; color: var(--fg-testo); margin: 0; }
+html[data-tema] .the-space-azioni {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--fg-linea);
+}
+html[data-tema] .the-space-stato { min-height: 18px; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--fg-tenue); }
+html[data-tema] .the-space-btn {
+    font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; padding: 8px 14px; cursor: pointer;
+    background: var(--fg-pannello); color: var(--fg-testo); border: 2px solid var(--fg-inchiostro); border-radius: 999px;
+}
+html[data-tema] .the-space-btn:hover { background: var(--fg-pannello-2); }
+html[data-tema] .the-space-btn.principale { background: var(--fg-arancio); color: var(--fg-su-arancio); min-width: 58px; }
+html[data-tema] .the-space-btn.principale:hover { background: var(--fg-arancio); filter: brightness(1.05); }
+html[data-tema] .the-space-btn.pericolo:hover { border-color: var(--danger); }
+html[data-tema] .the-space-btn:focus-visible, html[data-tema] .the-space-scelta:focus-visible { outline: 3px solid var(--fg-arancio); outline-offset: 2px; }
+.the-space-scelte { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+html[data-tema] .the-space-scelta {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; cursor: pointer; font: inherit;
+    background: var(--fg-pannello); color: var(--fg-testo); border: 2px solid var(--fg-inchiostro); border-radius: 14px;
+    box-shadow: 3px 3px 0 var(--fg-ombra); transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+html[data-tema] .the-space-scelta strong { font-family: 'Bricolage Grotesque', 'Nunito Sans', sans-serif; font-weight: 800; font-size: 28px; line-height: 1; }
+html[data-tema] .the-space-scelta span { font-size: 12px; color: var(--fg-tenue); }
+html[data-tema] .the-space-scelta:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--fg-ombra); background: var(--fg-cinema); color: #1E2A44; }
+html[data-tema] .the-space-scelta:hover:not(:disabled) span { color: #1E2A44; }
+html[data-tema] .the-space-scelta:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+    html[data-tema] .the-space-scelta { transition: none; }
+}

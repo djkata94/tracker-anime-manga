@@ -2191,23 +2191,43 @@ function creaCinemaUpcomingCard(item) {
 
     // La card non è cliccabile: solo i suoi controlli lo sono.
     dateInput.addEventListener('click', e => e.stopPropagation());
-    checkBtn.addEventListener('click', function(e) {
+    checkBtn.addEventListener('click', async function(e) {
         e.stopPropagation();
         const dataVisioneISO = dateInput.value;
         if (!dataVisioneISO) {
             alert('⚠️ Seleziona una data di visione prima di confermare.');
             return;
         }
+        // Richiesta 84: film al cinema e carta salvata → quanti biglietti hai usato?
+        let bigliettiDaUsare = 0;
+        if (!item.streaming) {
+            const carta = await assicuraCartaTheSpace_();
+            if (carta) {
+                const scelta = await chiediBigliettiUsati_(item);
+                if (scelta === null) return; // annullato: il film resta da vedere
+                bigliettiDaUsare = scelta;
+            }
+        }
         checkBtn.disabled = true;
         dateInput.disabled = true;
 
         toggleVisioneCinemaSB_(item.titolo, true, dataVisioneISO)
-            .then(function() {
+            .then(async function() {
+                let notaBiglietti = '';
+                if (bigliettiDaUsare > 0) {
+                    try {
+                        const usati = await usaBigliettiTheSpace_(item.titolo, bigliettiDaUsare);
+                        if (usati > 0) notaBiglietti = ' · 🎟️ ' + usati + (usati === 1 ? ' biglietto usato' : ' biglietti usati') + ', ne restano ' + cartaTheSpace_.biglietti;
+                    } catch (errBiglietti) {
+                        console.error('Biglietti The Space card (widget home):', errBiglietti);
+                        notaBiglietti = ' · ⚠️ biglietti della carta non aggiornati';
+                    }
+                }
                 // Rimuove il film dalla coda e ridisegna: il 6° film (se esiste)
                 // prende automaticamente il posto di quello appena spuntato.
                 homeCinemaQueue = homeCinemaQueue.filter(x => x.titolo !== item.titolo);
                 renderWidgetCinemaProssimi();
-                showToast('🎬 "' + item.titolo + '" segnato come visto', 'success');
+                showToast('🎬 "' + item.titolo + '" segnato come visto' + notaBiglietti, 'success');
             })
             .catch(function(err) {
                 console.error('Errore aggiornamento visione Cinema (widget home): ', err);
@@ -2680,13 +2700,14 @@ const TABELLE_ESPORTAZIONE_ = [
     'cinema',
     'giochi_tavolo', // Richiesta 70 (solo Yuri ha righe; per gli altri resta vuota)
     'condivisioni', // Richiesta 75: schede condivise (scadono dopo 30 giorni)
+    'the_space_card', // Richiesta 84: numero della carta e biglietti rimasti
     'log_episodi', 'log_attivita', 'patch_lette'
 ];
 // Colonna per un ordine stabile tra le pagine (prima colonna della chiave primaria)
 const ORDINE_ESPORTAZIONE_ = {
     sinossi_anime: 'anime_titolo', sinossi_serie_tv: 'serie_titolo',
     sinossi_manga: 'manga_titolo', sinossi_libri: 'libro_titolo',
-    patch_lette: 'versione', condivisioni: 'codice'
+    patch_lette: 'versione', condivisioni: 'codice', the_space_card: 'user_id'
 };
 const RIGHE_PER_PAGINA_ESPORTAZIONE_ = 1000; // limite di righe per richiesta di Supabase
 let esportazioneInCorso_ = false;

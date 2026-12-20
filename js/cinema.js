@@ -29,7 +29,9 @@ function formattaDataCinemaISO_(valoreGrezzo) {
                     trama: c.trama || '', generi: c.generi || '',
                     // Richiesta 66: ID TMDB, piattaforme di streaming e ultimo controllo
                     tmdbId: c.tmdb_id || null,
-                    piattaforme: Array.isArray(c.piattaforme) ? c.piattaforme : [], piattaformeAgg: c.piattaforme_agg || null
+                    piattaforme: Array.isArray(c.piattaforme) ? c.piattaforme : [], piattaformeAgg: c.piattaforme_agg || null,
+                    // Richiesta 84: biglietti della The Space card usati per questo film (0-3)
+                    bigliettiCard: parseInt(c.biglietti_card) || 0
                 };
             });
         }
@@ -126,6 +128,8 @@ function formattaDataCinemaISO_(valoreGrezzo) {
                 document.getElementById('cinemaContent').style.display = 'block';
                 renderListCinema();
                 aggiornaPiattaformeCinema_(); // Richiesta 66: in background
+                // Richiesta 84: riquadro The Space card nel banner
+                caricaCartaTheSpace_().catch(function(err) { console.warn('The Space card non letta:', err); });
             }).catch(function(err) {
                 console.error('Errore caricamento Cinema: ', err);
                 document.getElementById('loadingCinema').innerText = '⚠️ Errore durante il caricamento dei dati.';
@@ -665,11 +669,12 @@ function formattaDataCinemaISO_(valoreGrezzo) {
 
         // Attiva/disattiva il flag Visione direttamente dalla lista. Quando si segna un
         // film come visto, chiede la data di visione (quella riportata sul biglietto).
-        function toggleVisioneCinemaLista(titolo, nuovoStato) {
+        async function toggleVisioneCinemaLista(titolo, nuovoStato) {
             const item = cinemaList.find(x => x.titolo === titolo);
             if (!item) return;
 
             let dataVisioneISO = item.dataVisione || '';
+            let bigliettiDaUsare = 0; // Richiesta 84: biglietti della The Space card
 
             if (nuovoStato) {
                 const domanda = item.streaming
@@ -683,14 +688,40 @@ function formattaDataCinemaISO_(valoreGrezzo) {
                     return;
                 }
                 dataVisioneISO = parsed;
+
+                // Richiesta 84: film al cinema e carta salvata → quanti biglietti hai usato?
+                if (!item.streaming) {
+                    const carta = await assicuraCartaTheSpace_();
+                    if (carta) {
+                        const scelta = await chiediBigliettiUsati_(item);
+                        if (scelta === null) return; // annullato: il film resta da vedere
+                        bigliettiDaUsare = scelta;
+                    }
+                }
             }
 
             toggleVisioneCinemaSB_(titolo, nuovoStato, dataVisioneISO)
-                .then(function(res) {
+                .then(async function(res) {
                     item.visione = nuovoStato ? 'Sì' : 'No';
                     if (nuovoStato) item.dataVisione = dataVisioneISO;
+                    // Richiesta 84: scala i biglietti, o li restituisce se il film torna da vedere
+                    let notaBiglietti = '';
+                    try {
+                        if (nuovoStato && bigliettiDaUsare > 0) {
+                            const usati = await usaBigliettiTheSpace_(titolo, bigliettiDaUsare);
+                            item.bigliettiCard = usati;
+                            if (usati > 0) notaBiglietti = ' · 🎟️ ' + usati + (usati === 1 ? ' biglietto usato' : ' biglietti usati') + ', ne restano ' + cartaTheSpace_.biglietti;
+                        } else if (!nuovoStato && item.bigliettiCard > 0) {
+                            const resi = await restituisciBigliettiTheSpace_(titolo, item.bigliettiCard);
+                            item.bigliettiCard = 0;
+                            if (resi > 0) notaBiglietti = ' · 🎟️ ' + resi + (resi === 1 ? ' biglietto tornato' : ' biglietti tornati') + ' sulla carta';
+                        }
+                    } catch (errBiglietti) {
+                        console.error('Biglietti The Space card:', errBiglietti);
+                        notaBiglietti = ' · ⚠️ biglietti della carta non aggiornati: correggili dal riquadro 🎟️';
+                    }
                     renderListCinema();
-                    showToast(nuovoStato ? (item.streaming ? '📺 Film visto in streaming' : '🎬 Film segnato come visto') : 'Film rimesso tra i "Da vedere"', 'success');
+                    showToast((nuovoStato ? (item.streaming ? '📺 Film visto in streaming' : '🎬 Film segnato come visto') : 'Film rimesso tra i "Da vedere"') + notaBiglietti, 'success');
                 })
                 .catch(function(err) {
                     console.error('Errore aggiornamento visione Cinema: ', err);

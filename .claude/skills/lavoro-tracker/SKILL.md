@@ -10,9 +10,18 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 
 ## Il progetto in breve
 
-- Sito statico senza build: `index.html`, `css/style.css` e 14 file JS caricati in quest'ordine:
-  `state-ui`, `anime-all`, `serie-tv`, `manga`, `libri-patch`, `cinema`, `esporta-vista`,
-  `condividi`, `scheda-opera`, `giochi-tavolo`, `main`, `jellyfin`, `impostazioni`, `config-auth`.
+- Sito statico senza build: `index.html`, `css/style.css` e 15 file JS caricati in quest'ordine:
+  `state-ui`, `anime-all`, `serie-tv`, `manga`, `libri-patch`, `cinema`, `the-space`,
+  `esporta-vista`, `condividi`, `scheda-opera`, `giochi-tavolo`, `main`, `jellyfin`,
+  `impostazioni`, `config-auth`.
+- **The Space card** (Richiesta 84, `js/the-space.js`): tabella `the_space_card` (una riga per
+  utente: `numero`, `biglietti`) e colonna `cinema.biglietti_card` (0-3, biglietti usati per quel
+  film). Ogni punto che segna un film **al cinema** come visto deve chiedere i biglietti con
+  `chiediBigliettiUsati_` e scalarli con `usaBigliettiTheSpace_`; rimetterlo da vedere li
+  restituisce con `restituisciBigliettiTheSpace_`. Oggi lo fanno `toggleVisioneCinemaLista`
+  (lista e scheda dell'opera) e il ✅ di "Prossimi al Cinema" in Home: un punto nuovo va
+  collegato allo stesso modo. Ricarica solo +5 e +10 (scaglioni della carta). Il numero della
+  carta è un dato personale: mai nelle schede condivise né nell'esportazione di sezione.
 - **Scheda dell'opera** (Richiesta 83, `js/scheda-opera.js`): si apre dalla ricerca della Home.
   Ogni pulsante chiama la funzione del pulsante della lista (`azioneSchedaOpera_`); le `render*`
   delle liste chiamano `aggiornaSchedaOpera_('<sezione>')` per ridisegnarla. **Un'azione nuova
