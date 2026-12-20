@@ -2463,9 +2463,14 @@ function renderRisultatiRicercaGlobale(gruppi) {
 // Apre il dettaglio del risultato scelto: overlay sinossi già esistente per
 // Anime/Manga/Libri/Serie TV, scheda rapida dedicata per Cinema (che non ha
 // una sinossi).
+// Richiesta 83: si apre la scheda dell'opera (js/scheda-opera.js), con la
+// trama dentro e le stesse azioni della lista. mostraDettaglioCinemaRicercaGlobale
+// resta come riserva se la scheda non fosse disponibile.
 function apriRisultatoRicercaGlobale(tipo, titolo) {
     nascondiRisultatiRicercaGlobale();
-    if (tipo === 'anime' || tipo === 'manga' || tipo === 'serietv' || tipo === 'libri') {
+    if (typeof apriSchedaOpera === 'function') {
+        apriSchedaOpera(tipo, titolo);
+    } else if (tipo === 'anime' || tipo === 'manga' || tipo === 'serietv' || tipo === 'libri') {
         mostraSinossi(titolo, tipo);
     } else if (tipo === 'cinema') {
         mostraDettaglioCinemaRicercaGlobale(titolo);

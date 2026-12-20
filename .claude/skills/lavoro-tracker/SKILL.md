@@ -10,9 +10,16 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 
 ## Il progetto in breve
 
-- Sito statico senza build: `index.html`, `css/style.css` e 13 file JS caricati in quest'ordine:
+- Sito statico senza build: `index.html`, `css/style.css` e 14 file JS caricati in quest'ordine:
   `state-ui`, `anime-all`, `serie-tv`, `manga`, `libri-patch`, `cinema`, `esporta-vista`,
-  `condividi`, `giochi-tavolo`, `main`, `jellyfin`, `impostazioni`, `config-auth`.
+  `condividi`, `scheda-opera`, `giochi-tavolo`, `main`, `jellyfin`, `impostazioni`, `config-auth`.
+- **Scheda dell'opera** (Richiesta 83, `js/scheda-opera.js`): si apre dalla ricerca della Home.
+  Ogni pulsante chiama la funzione del pulsante della lista (`azioneSchedaOpera_`); le `render*`
+  delle liste chiamano `aggiornaSchedaOpera_('<sezione>')` per ridisegnarla. **Un'azione nuova
+  sulle righe di una lista va aggiunta anche in `datiSchedaOpera_` e `azioneSchedaOpera_`.**
+  ★ e 📌 di anime e manga leggono lo stato dalle classi del pulsante (`is-favorite`,
+  `is-priority`): la scheda passa un pulsante finto con le classi giuste. La scheda sta a
+  z-index 990, sotto le altre finestre (1000), così modifica, episodi e voto si aprono sopra.
   Sono script normali: due `let`/`const` globali con lo stesso nome in file diversi bloccano
   l'intero file caricato dopo. Prima di un nome globale nuovo, cercalo in tutti i JS.
 - **⬇️ Esporta di sezione** (Richiesta 79, `js/esporta-vista.js`): pulsante nella barra filtri di

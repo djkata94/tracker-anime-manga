@@ -684,6 +684,7 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
                 return tA.localeCompare(tB); // default: alfabetico A-Z
             });
             listeEsportabili_.serietv = filtered; // Richiesta 79: ⬇️ Esporta usa le righe mostrate
+            aggiornaSchedaOpera_('serietv'); // Richiesta 83: ridisegna la scheda dell'opera se è aperta
 
             filtered.forEach(item => {
                 const tr = document.createElement('tr');

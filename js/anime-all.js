@@ -1541,6 +1541,7 @@ function switchViewOra_(viewName) {
                 return tA.localeCompare(tB); // Fallback: alfabetico
             });
             listeEsportabili_.anime = filtered; // Richiesta 79: ⬇️ Esporta usa le righe mostrate
+            aggiornaSchedaOpera_('anime'); // Richiesta 83: ridisegna la scheda dell'opera se è aperta
             filtered.forEach(item => {
                 const tr = document.createElement('tr');
                 const statoOriginale = item.stato || '';

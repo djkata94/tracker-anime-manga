@@ -375,6 +375,7 @@ function formattaDataCinemaISO_(valoreGrezzo) {
 
             // Richiesta 79: ⬇️ Esporta usa le righe mostrate, nell'ordine dei pannelli
             listeEsportabili_.cinema = daVedereCinema.concat(daVedereStreaming, vistiSala, vistiStreaming);
+            aggiornaSchedaOpera_('cinema'); // Richiesta 83: ridisegna la scheda dell'opera se è aperta
 
             // I pannelli degli slider vengono popolati tutti: gli switch si
             // limitano a far scorrere i track, senza ricostruire nulla.
