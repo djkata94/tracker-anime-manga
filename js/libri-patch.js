@@ -267,6 +267,7 @@ function statoBadgeLibro_(stato) {
             const countEl = document.getElementById('countLibri');
             if (countEl) countEl.textContent = filtered.length + ' di ' + (libriList || []).length + ' libri';
             listeEsportabili_.libri = filtered; // Richiesta 79: ⬇️ Esporta usa le righe mostrate
+            aggiornaSchedaOpera_('libri'); // Richiesta 83: ridisegna la scheda dell'opera se è aperta
 
             filtered.forEach(function(item) {
                 const tr = document.createElement('tr');
@@ -1241,6 +1242,10 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.3.2', titolo: 'La scheda dell\'opera dalla ricerca', data: '20/12/2026', punti: [
+                'Dalla ricerca della Home, toccando un titolo si apre la sua scheda: copertina, dati, avanzamento e trama da aprire.',
+                'Dalla scheda fai tutto senza andare nella sezione: volumi ➖/➕, episodi e stagioni, film visto, voto, preferito, priorità, condividi, modifica ed elimina.'
+            ] },
             { v: '1.3.1', titolo: 'Esporta la lista che stai guardando', data: '14/12/2026', punti: [
                 'In ogni sezione, accanto a ↺ Reset Filtri, c\'è il pulsante ⬇️ Esporta: scarica la lista così come la vedi, con i filtri e l\'ordine di quel momento.',
                 'PDF: impaginato con il logo, i filtri applicati, le intestazioni di colonna e le copertine. Excel: una tabella da ordinare e filtrare. TXT: un elenco da incollare dove vuoi.'
