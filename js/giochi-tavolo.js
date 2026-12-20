@@ -118,8 +118,9 @@ function titoloBaseGioco_(item) {
 // Filtri Giocatori, Durata ed Età (Richiesta 72), nel senso "si può giocare
 // così" scelto dall'owner. Un gioco senza quel dato non passa il filtro attivo.
 //  - Giocatori N: N è tra il minimo e il massimo del gioco ("7" = 7 o più);
-//  - Durata X: la partita più breve dura al massimo X minuti ("oltre": la
-//    partita più lunga supera le 2 ore);
+//  - Durata X: anche la partita più lunga finisce entro X minuti ("oltre": la
+//    partita più lunga supera le 2 ore). Richiesta 85: prima contava la partita
+//    più breve, e "Fino a 1 ora" mostrava anche i giochi da 60-120 minuti;
 //  - Età N: l'età minima del gioco è N o meno.
 function passaFiltriNumericiGiochi_(item) {
     const giocatori = document.getElementById('filterGiocatoriGiochi').value;
@@ -135,7 +136,7 @@ function passaFiltriNumericiGiochi_(item) {
         const corta = item.durMin || item.durMax;
         const lunga = item.durMax || item.durMin;
         if (!corta) return false;
-        if (durata === 'oltre' ? lunga <= 120 : corta > parseInt(durata, 10)) return false;
+        if (durata === 'oltre' ? lunga <= 120 : lunga > parseInt(durata, 10)) return false;
     }
     const eta = document.getElementById('filterEtaGiochi').value;
     if (eta !== 'all') {
