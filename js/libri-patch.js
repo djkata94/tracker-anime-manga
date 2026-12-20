@@ -1242,6 +1242,10 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.3.3', titolo: 'The Space card nel Cinema', data: '20/12/2026', punti: [
+                'Nel Cinema c\'è il riquadro 🎟️ The Space: ci salvi il numero della carta e i biglietti rimasti, e da lì la ricarichi (+5, +10), la modifichi o la elimini.',
+                'Quando segni come visto un film al cinema ti chiede quanti biglietti della carta hai usato (da 0 a 3) e li toglie. Se poi rimetti il film tra i "Da vedere", i biglietti tornano sulla carta.'
+            ] },
             { v: '1.3.2', titolo: 'La scheda dell\'opera dalla ricerca', data: '20/12/2026', punti: [
                 'Dalla ricerca della Home, toccando un titolo si apre la sua scheda: copertina, dati, avanzamento e trama da aprire.',
                 'Dalla scheda fai tutto senza andare nella sezione: volumi ➖/➕, episodi e stagioni, film visto, voto, preferito, priorità, condividi, modifica ed elimina.'

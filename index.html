@@ -36,7 +36,7 @@
          cache 10 minuti, cambiando il valore il browser li riscarica subito.
          Non va toccato a mano: lo calcola tools/bump-version.js (qui e sugli
          script in fondo), lanciato in automatico prima di ogni commit. -->
-    <link rel="stylesheet" href="css/style.css?v=7d342269">
+    <link rel="stylesheet" href="css/style.css?v=68be0f51">
 
 </head>
 <body>
@@ -851,6 +851,9 @@
             <div class="stat-block"><span class="stat-label">In Streaming</span><span class="stat-value" id="statCinemaStreaming">-</span></div>
             <div style="width:1px; background:var(--border-color);"></div>
             <div class="stat-block"><span class="stat-label">Visti</span><span class="stat-value" id="statCinemaVisti">-</span></div>
+            <div style="width:1px; background:var(--border-color);"></div>
+            <!-- 🎟️ The Space card (Richiesta 84): numero, biglietti rimasti, ricarica -->
+            <button type="button" class="stat-block stat-block-carta" id="statCinemaCard" onclick="apriTheSpaceCard()" title="The Space card"><span class="stat-label">🎟️ The Space</span><span class="stat-value" id="statCinemaBiglietti">-</span></button>
         </div>
 
         <div class="filter-bar">
@@ -1553,13 +1556,14 @@
     <script src="js/anime-all.js?v=a9aab95c"></script>
     <script src="js/serie-tv.js?v=54931136"></script>
     <script src="js/manga.js?v=9dfb30c3"></script>
-    <script src="js/libri-patch.js?v=c8453248"></script>
-    <script src="js/cinema.js?v=c3058dc7"></script>
+    <script src="js/libri-patch.js?v=17914ae7"></script>
+    <script src="js/cinema.js?v=373c8322"></script>
+    <script src="js/the-space.js?v=12242db0"></script>
     <script src="js/esporta-vista.js?v=fddcfe0d"></script>
     <script src="js/condividi.js?v=847b9473"></script>
     <script src="js/scheda-opera.js?v=0571b19d"></script>
     <script src="js/giochi-tavolo.js?v=e56fdf0d"></script>
-    <script src="js/main.js?v=f003a07b"></script>
+    <script src="js/main.js?v=7fe52317"></script>
     <script src="js/jellyfin.js?v=16e20011"></script>
     <script src="js/impostazioni.js?v=fc4459d0"></script>
     <script src="js/config-auth.js?v=e076f682"></script>
