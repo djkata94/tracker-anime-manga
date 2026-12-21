@@ -1242,6 +1242,10 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.3.4', titolo: 'Accedi con Google', data: '21/12/2026', punti: [
+                'Nella pagina di accesso c\'è il pulsante "Accedi con Google": con la stessa Gmail del tuo account entri nel tracker di sempre, senza scrivere la password.',
+                'Email e password restano: chi entra così continua a farlo come prima.'
+            ] },
             { v: '1.3.3', titolo: 'The Space card nel Cinema', data: '20/12/2026', punti: [
                 'Nel Cinema c\'è il riquadro 🎟️ The Space: ci salvi il numero della carta e i biglietti rimasti, e da lì la ricarichi (+5, +10), la modifichi o la elimini.',
                 'Quando segni come visto un film al cinema ti chiede quanti biglietti della carta hai usato (da 0 a 3) e li toglie. Se poi rimetti il film tra i "Da vedere", i biglietti tornano sulla carta.'

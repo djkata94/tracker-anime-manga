@@ -168,6 +168,13 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   `accesso-*`, colori nelle variabili `--accesso-*`: lo stesso blocco CSS è in tutti i progetti,
   quindi un cambio di schema va fatto ovunque. Per vederla in locale senza login, avvia il server
   su una porta diversa dalla solita: l'altra origine non ha sessione e mostra l'accesso.
+- **Accesso con Google + email e password** (Richiesta 86, scelta del 21/12/2026): tutte le app
+  personali entrano con Google, il tracker tiene **anche** email e password perché lo usa Yuri
+  (account non Gmail). **Non spegnere il provider Email in Supabase.** Google: progetto Google
+  Cloud `nerd-tracker` in modalità Testing, unico utente di prova l'owner (gli altri vengono
+  rimandati indietro con un errore). Supabase collega Google all'account con la stessa email.
+  Un indirizzo nuovo da cui si entra (es. un'altra porta locale) va aggiunto in Supabase →
+  Authentication → URL Configuration → Redirect URLs, altrimenti si torna al Site URL.
 
 ## 4b. Fonti esterne
 

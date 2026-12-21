@@ -3708,6 +3708,17 @@ html[data-tema] .login-accedi {
     background: var(--fg-arancio); color: var(--fg-su-arancio);
     border: 2px solid var(--fg-inchiostro); box-shadow: 3px 3px 0 var(--fg-ombra); font-weight: 800;
 }
+/* Accedi con Google (Richiesta 86): pulsante bianco come chiede Google, bordo da figurina */
+html[data-tema] .accesso .accesso-google {
+    border: 2px solid var(--fg-inchiostro); box-shadow: 3px 3px 0 var(--fg-ombra); font-weight: 800;
+}
+html[data-tema] .accesso .accesso-google:disabled { opacity: 0.7; cursor: wait; }
+html[data-tema] .accesso-oppure {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin: 1.1rem 0 0.9rem; color: var(--fg-tenue); font-size: 0.85rem;
+}
+html[data-tema] .accesso-oppure::before,
+html[data-tema] .accesso-oppure::after { content: ''; flex: 1; border-top: 2px solid var(--fg-linea); }
 /* i campi dentro una figurina (es. data di visione in Prossimi al cinema) restano chiari come la figurina */
 html[data-tema] .progress-card input,
 html[data-tema] .progress-card select { background: #FFFFFF; color: #1E2A44; border: 1.5px solid #1E2A44; color-scheme: light; }

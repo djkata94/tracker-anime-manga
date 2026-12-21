@@ -185,6 +185,35 @@
                 });
         });
 
+        // Accedi con Google (Richiesta 86): Supabase porta a Google e torna qui con la sessione
+        // nell'indirizzo; getSession() qui sopra la legge da solo. Chi ha l'account con la stessa
+        // email entra nel suo account di sempre. Email e password restano attive (Yuri).
+        const loginGoogleBtnEl = document.getElementById('loginGoogleBtn');
+        if (loginGoogleBtnEl) {
+            loginGoogleBtnEl.addEventListener('click', function() {
+                loginErrorEl.textContent = '';
+                loginGoogleBtnEl.disabled = true;
+                supabaseClient.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: { redirectTo: location.origin + location.pathname }
+                }).then(function(result) {
+                    if (result.error) {
+                        loginGoogleBtnEl.disabled = false;
+                        loginErrorEl.textContent = '❌ Accesso con Google non riuscito. Riprova.';
+                    }
+                });
+            });
+        }
+
+        // Errore al ritorno da Google (es. account non ammesso): Supabase lo scrive nell'indirizzo.
+        (function() {
+            const parametri = new URLSearchParams(location.hash.slice(1) + '&' + location.search.slice(1));
+            if (parametri.get('error')) {
+                loginErrorEl.textContent = '❌ Accesso con Google non riuscito: questo account non è abilitato al tracker.';
+                history.replaceState(null, '', location.pathname);
+            }
+        })();
+
         function handleLogout() {
             supabaseClient.auth.signOut();
         }
