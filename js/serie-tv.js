@@ -1635,6 +1635,22 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
             showToast(checked.length + ' stagioni pronte al salvataggio', 'success');
         }
 
+        // Richiesta 88: stagioni nuove da proporre (numero maggiore di quelle già
+        // salvate). Quelle annunciate ma ancora con 0 episodi si saltano: verranno
+        // trovate da un aggiornamento successivo, quando TMDB avrà gli episodi. Ci
+        // si ferma alla prima senza episodi: aggiungendo una stagione più avanti,
+        // quella saltata resterebbe sotto il massimo e non si troverebbe più.
+        function nuoveStagioniTMDB_(stagioni, maxSalvata) {
+            const oltre = (stagioni || [])
+                .map(function(s) { return { numero: parseInt(s.numero) || 0, episodi: parseInt(s.episodi) || 0, anno: parseInt(s.anno) || null }; })
+                .filter(function(s) { return s.numero > maxSalvata; })
+                .sort(function(a, b) { return a.numero - b.numero; });
+            const primaVuota = oltre.findIndex(function(s) { return s.episodi <= 0; });
+            return primaVuota === -1
+                ? { nuove: oltre, saltate: [] }
+                : { nuove: oltre.slice(0, primaVuota), saltate: oltre.slice(primaVuota) };
+        }
+
         // 🔄 Rilegge la serie da TMDB e aggiunge solo le stagioni nuove
         // (numero maggiore del massimo già salvato). Non cancella e non
         // sovrascrive mai nulla: le correzioni restano manuali.
@@ -1655,9 +1671,12 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
                         return;
                     }
                     const maxSalvata = parseInt(item.stagioniTotali) || 0;
-                    const nuove = stagioniTMDB.filter(s => (parseInt(s.numero) || 0) > maxSalvata);
+                    const esito = nuoveStagioniTMDB_(stagioniTMDB, maxSalvata);
+                    const nuove = esito.nuove;
                     if (nuove.length === 0) {
-                        showToast('✅ Serie già aggiornata: nessuna nuova stagione su TMDB.', 'success');
+                        showToast(esito.saltate.length > 0
+                            ? '✅ Serie già aggiornata: la Stagione ' + esito.saltate[0].numero + ' è annunciata, ma TMDB non ha ancora gli episodi.'
+                            : '✅ Serie già aggiornata: nessuna nuova stagione su TMDB.', 'success');
                         return;
                     }
                     const mappa = {};
@@ -1668,7 +1687,7 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
                         const annoStagione = parseInt(s.anno) || 0;
                         if (annoStagione > 0) mappaAnni[numStagione] = annoStagione;
                     });
-                    const maxNuovo = Math.max.apply(null, stagioniTMDB.map(s => parseInt(s.numero) || 0));
+                    const maxNuovo = Math.max.apply(null, nuove.map(s => s.numero));
 
                     const dati = {
                         titolo: item.titolo, stato: item.stato, note: (item.note || '').replace(/<[^>]*>/g, ''),
@@ -1813,6 +1832,7 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
             bulkSerieTvRisultati = [];
             let giaAggiornate = 0;
             let errori = 0;
+            let senzaEpisodi = 0; // Richiesta 88: stagioni annunciate con 0 episodi, saltate
 
             for (let i = 0; i < candidate.length; i++) {
                 const item = candidate[i];
@@ -1820,9 +1840,9 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
                 try {
                     const dettaglio = await getDettaglioSerieTvTMDBSB_(item.tmdbId);
                     const maxSalvata = parseInt(item.stagioniTotali) || 0;
-                    const nuove = (dettaglio.stagioni || [])
-                        .filter(function(s) { return (parseInt(s.numero) || 0) > maxSalvata; })
-                        .map(function(s) { return { numero: parseInt(s.numero) || 0, episodi: parseInt(s.episodi) || 0, anno: parseInt(s.anno) || null }; });
+                    const esito = nuoveStagioniTMDB_(dettaglio.stagioni, maxSalvata);
+                    const nuove = esito.nuove;
+                    senzaEpisodi += esito.saltate.length;
                     if (nuove.length > 0) {
                         bulkSerieTvRisultati.push({ titolo: item.titolo, nuove: nuove, abbandonata: !!item.abbandonata });
                     } else {
@@ -1834,16 +1854,17 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
                 }
             }
 
-            renderBulkSerieTvOverlay_(giaAggiornate, senzaLink, errori);
+            renderBulkSerieTvOverlay_(giaAggiornate, senzaLink, errori, senzaEpisodi);
             btnSalva.disabled = bulkSerieTvRisultati.length === 0;
         };
 
-        function renderBulkSerieTvOverlay_(giaAggiornate, senzaLink, errori) {
+        function renderBulkSerieTvOverlay_(giaAggiornate, senzaLink, errori, senzaEpisodi) {
             const container = document.getElementById('bulkSerieTvListContainer');
             if (!container) return;
 
             let html = `<p style="color:var(--text-muted); font-size:13px;">Scansione completata: `
                 + `${bulkSerieTvRisultati.length} serie con novità, ${giaAggiornate} già aggiornate`
+                + `${senzaEpisodi > 0 ? `, ${senzaEpisodi} ${senzaEpisodi === 1 ? 'stagione annunciata' : 'stagioni annunciate'} ma ancora senza episodi (${senzaEpisodi === 1 ? 'saltata' : 'saltate'})` : ''}`
                 + `${senzaLink > 0 ? `, ${senzaLink} senza collegamento TMDB (ignorate)` : ''}`
                 + `${errori > 0 ? `, ${errori} errori di lettura` : ''}.</p>`;
             const nuoveSuAbbandonate = bulkSerieTvRisultati.filter(function(r) { return r.abbandonata; });
