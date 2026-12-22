@@ -2271,8 +2271,8 @@ let ricercaGlobaleRisultatiFlat = [];
 let ricercaGlobaleAttivo = -1;
 let ricercaGlobaleTimer = null;
 
-const RICERCA_GLOBALE_ICONE = { anime: '📺', manga: '📚', libri: '📗', cinema: '🎬', serietv: '📡' };
-const RICERCA_GLOBALE_LABEL = { anime: 'Anime', manga: 'Manga', libri: 'Libri', cinema: 'Cinema', serietv: 'Serie TV' };
+const RICERCA_GLOBALE_ICONE = { anime: '📺', manga: '📚', libri: '📗', cinema: '🎬', serietv: '📡', giochi: '🎲' };
+const RICERCA_GLOBALE_LABEL = { anime: 'Anime', manga: 'Manga', libri: 'Libri', cinema: 'Cinema', serietv: 'Serie TV', giochi: 'Giochi da Tavolo' };
 
 // Toglie gli accenti e uniforma il case, così "citta" trova "Città" e viceversa.
 function normalizzaTestoRicerca(str) {
@@ -2283,8 +2283,9 @@ function normalizzaTestoRicerca(str) {
 }
 
 async function getIndiceRicercaSB_() {
-    const [animeData, mangaData, cinemaData, serieTvData, libriData] = await Promise.all([
-        getAnimeDataSB_(), getMangaDataSB_(), getCinemaDataSB_(), getSerieTvDataSB_(), getLibriDataSB_()
+    const [animeData, mangaData, cinemaData, serieTvData, libriData, giochiData] = await Promise.all([
+        getAnimeDataSB_(), getMangaDataSB_(), getCinemaDataSB_(), getSerieTvDataSB_(), getLibriDataSB_(),
+        getGiochiDataSB_() // Richiesta 87: solo Yuri ha righe, per gli altri è vuota
     ]);
     const risultati = [];
     animeData.forEach(function(a) {
@@ -2316,6 +2317,18 @@ async function getIndiceRicercaSB_() {
         risultati.push({
             titolo: l.titolo, tipo: 'libri', stato: l.stato, autore: l.autore,
             sagaNome: l.sagaNome, sagaNumero: l.sagaNumero, immagine: l.immagine
+        });
+    });
+    // 🎲 Giochi da Tavolo (Richiesta 87): la chiave è l'id, due giochi possono
+    // avere lo stesso titolo; un'espansione si trova anche dal gioco base
+    (giochiData || []).forEach(function(g) {
+        const base = g.tipo === 'espansione' && g.baseBggId
+            ? giochiData.find(function(b) { return b.bggId === g.baseBggId && b.tipo !== 'espansione'; }) : null;
+        risultati.push({
+            titolo: g.titolo, tipo: 'giochi', chiave: g.id, stato: g.stato,
+            espansione: g.tipo === 'espansione', baseTitolo: base ? base.titolo : (g.baseTitolo || ''),
+            giocMin: g.giocMin, giocMax: g.giocMax, durMin: g.durMin, durMax: g.durMax,
+            immagine: g.miniatura || g.copertina
         });
     });
     return risultati;
@@ -2364,12 +2377,13 @@ function eseguiRicercaGlobale(query) {
     if (!q) { nascondiRisultatiRicercaGlobale(); return; }
     if (!ricercaGlobaleIndice) return;
 
-    const gruppi = { anime: [], manga: [], libri: [], cinema: [], serietv: [] };
+    const gruppi = { anime: [], manga: [], libri: [], cinema: [], serietv: [], giochi: [] };
     ricercaGlobaleIndice.forEach(function (item) {
         const titoloMatch = normalizzaTestoRicerca(item.titolo).includes(q);
         const autoreMatch = (item.tipo === 'libri' && item.autore) ? normalizzaTestoRicerca(item.autore).includes(q) : false;
         const sagaMatch = (item.tipo === 'libri' && item.sagaNome) ? normalizzaTestoRicerca(item.sagaNome).includes(q) : false;
-        if (titoloMatch || autoreMatch || sagaMatch) {
+        const baseMatch = (item.tipo === 'giochi' && item.espansione) ? normalizzaTestoRicerca(item.baseTitolo).includes(q) : false;
+        if (titoloMatch || autoreMatch || sagaMatch || baseMatch) {
             gruppi[item.tipo].push(item);
         }
     });
@@ -2418,6 +2432,13 @@ function sottotitoloRisultatoRicercaGlobale(item) {
         const saga = (item.sagaNome) ? ' · 📚 ' + escapeHtmlLog(item.sagaNome) + (item.sagaNumero ? ' #' + item.sagaNumero : '') : '';
         return escapeHtmlLog(item.stato || 'Da leggere') + autore + saga;
     }
+    if (item.tipo === 'giochi') {
+        const giocatori = intervalloTesto_(item.giocMin, item.giocMax);
+        const durata = intervalloTesto_(item.durMin, item.durMax);
+        return escapeHtmlLog(item.stato) +
+            (item.espansione ? ' · 🧩 Espansione' + (item.baseTitolo ? ' di: ' + escapeHtmlLog(item.baseTitolo) : '') : '') +
+            (giocatori ? ' · 👥 ' + giocatori : '') + (durata ? ' · ⏱️ ' + durata + "'" : '');
+    }
     // cinema
     if (item.visione === 'Sì') return 'Visto' + (item.streaming ? ' in streaming' : '') + (item.dataVisione ? ' il ' + item.dataVisione : '');
     if (item.streaming) return 'Da vedere in streaming';
@@ -2442,7 +2463,7 @@ function renderRisultatiRicercaGlobale(gruppi) {
     ricercaGlobaleRisultatiFlat = [];
     ricercaGlobaleAttivo = -1;
 
-    const totale = gruppi.anime.length + gruppi.manga.length + (gruppi.libri ? gruppi.libri.length : 0) + gruppi.cinema.length + gruppi.serietv.length;
+    const totale = gruppi.anime.length + gruppi.manga.length + (gruppi.libri ? gruppi.libri.length : 0) + gruppi.cinema.length + gruppi.serietv.length + gruppi.giochi.length;
     if (totale === 0) {
         box.innerHTML = '<div class="global-search-empty">Nessun titolo trovato per "' + escapeHtmlLog(query) + '"</div>';
         box.style.display = 'block';
@@ -2450,7 +2471,7 @@ function renderRisultatiRicercaGlobale(gruppi) {
     }
 
     let html = '';
-    ['anime', 'serietv', 'manga', 'libri', 'cinema'].forEach(function (tipo) {
+    ['anime', 'serietv', 'manga', 'libri', 'cinema', 'giochi'].forEach(function (tipo) {
         const lista = gruppi[tipo].slice(0, 6);
         if (lista.length === 0) return;
 
@@ -2460,7 +2481,8 @@ function renderRisultatiRicercaGlobale(gruppi) {
         lista.forEach(function (item) {
             const flatIndex = ricercaGlobaleRisultatiFlat.length;
             ricercaGlobaleRisultatiFlat.push(item);
-            const safeTitle = String(item.titolo || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
+            // i giochi si aprono con l'id (chiave), le altre opere con il titolo
+            const safeTitle = String(item.chiave || item.titolo || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
             const thumb = item.immagine
                 ? '<img class="global-search-thumb" src="' + item.immagine + '" loading="lazy">'
                 : '<div class="global-search-thumb-placeholder tipo-' + tipo + '">' + RICERCA_GLOBALE_ICONE[tipo] + '</div>';
@@ -2587,7 +2609,7 @@ function aggiornaEvidenziazioneAttivaRicercaGlobale() {
         } else if (e.key === 'Enter') {
             e.preventDefault();
             const scelto = ricercaGlobaleRisultatiFlat[ricercaGlobaleAttivo >= 0 ? ricercaGlobaleAttivo : 0];
-            if (scelto) apriRisultatoRicercaGlobale(scelto.tipo, scelto.titolo);
+            if (scelto) apriRisultatoRicercaGlobale(scelto.tipo, scelto.chiave || scelto.titolo);
         } else if (e.key === 'Escape') {
             input.value = '';
             nascondiRisultatiRicercaGlobale();

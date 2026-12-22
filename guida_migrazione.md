@@ -2425,3 +2425,11 @@ Richiesta dell'owner del 21/12/2026, nata in digital-brain: tutte le sue app dev
 - `css/style.css`, veste Figurine: bordo e ombra da figurina sul pulsante Google (resta bianco, come chiede Google) e separatore `.accesso-oppure`.
 - **Account**: Supabase collega da solo l'identità Google all'utente con la stessa email verificata. Verificato nel database dopo la prova: sempre 2 utenti, l'owner ora ha le identità `email` e `google`; Yuri invariato.
 - **Prove**: in locale su porta 8766 (PC chiaro, telefono 375 scuro); accesso Google completato dall'owner nel browser integrato, liste di sempre visibili.
+
+## Richiesta 87 — La ricerca della Home trova anche i Giochi da Tavolo (nessuna patch notes: ritocco minore)
+Segnalazione di Yuri, riportata dall'owner il 22/12/2026: la ricerca generica della Home non trova i giochi da tavolo. **Causa**: l'indice della ricerca (`getIndiceRicercaSB_`) caricava solo anime, manga, cinema, serie TV e libri; la sezione Giochi (Richiesta 70) non era mai stata aggiunta, e nemmeno la scheda dell'opera (Richiesta 83) la gestiva.
+- `js/main.js`: giochi nell'indice, nei gruppi e nei risultati (stato, espansione, giocatori, durata). Un'espansione si trova anche scrivendo il nome del gioco base, come nella sezione. I giochi si aprono con l'**id** (`chiave`), non con il titolo: due giochi possono avere lo stesso nome.
+- `js/scheda-opera.js`: tipo `giochi` con stato, gioco base, giocatori, durata, età e le azioni della lista (ℹ️ BoardGameGeek, 📤, ✏️, 🗑️). Niente riga Trama. Cercato per id in `operaScheda_`.
+- `js/giochi-tavolo.js`: la lista ridisegna la scheda aperta; dopo un salvataggio o un'eliminazione l'indice della ricerca si ricarica (come già per i Libri). `js/config-auth.js`: il testo del campo cita i giochi solo per Yuri. `css/style.css`: colori del gruppo e della scheda.
+- Visibilità: i giochi compaiono solo a Yuri perché la RLS restituisce solo le proprie righe.
+- **Prove** in locale con la sessione finta di Yuri: "catan" → due giochi omonimi e l'espansione; aperto quello giusto fra gli omonimi; Invio da tastiera; modifica sopra la scheda; eliminazione → scheda chiusa e gioco sparito dalla ricerca; i manga si trovano come prima. PC chiaro, telefono 375 scuro.

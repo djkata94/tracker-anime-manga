@@ -99,6 +99,9 @@
                 const el = document.getElementById(id);
                 if (el) el.style.display = isYuri ? '' : 'none';
             });
+            // Richiesta 87: la ricerca della Home trova anche i giochi (solo Yuri li ha)
+            const cercaEl = document.getElementById('globalSearchInput');
+            if (cercaEl) cercaEl.placeholder = 'Cerca un titolo tra anime, serie TV, manga, libri' + (isYuri ? ', cinema e giochi...' : ' e cinema...');
             // un'icona e un riquadro in più: la barra del telefono e la griglia
             // dei cataloghi si allargano (css "GIOCHI DA TAVOLO")
             const navbarEl = document.getElementById('navbar');

@@ -1405,6 +1405,7 @@
 .global-search-group-label.tipo-manga { color: #fb923c; }
 .global-search-group-label.tipo-libri { color: #34d399; }
 .global-search-group-label.tipo-cinema { color: #f59e0b; }
+.global-search-group-label.tipo-giochi { color: var(--warning); }
             .global-search-group-label.tipo-serietv { color: #38bdf8; }
 
 .global-search-group + .global-search-group .global-search-group-label {
@@ -1451,6 +1452,7 @@
 .global-search-thumb-placeholder.tipo-manga { background: linear-gradient(135deg, #f97316, #fb923c); }
 .global-search-thumb-placeholder.tipo-libri { background: linear-gradient(135deg, #059669, #34d399); }
 .global-search-thumb-placeholder.tipo-cinema { background: linear-gradient(135deg, #dc2626, #f59e0b); }
+.global-search-thumb-placeholder.tipo-giochi { background: var(--fg-giochi); }
             .global-search-thumb-placeholder.tipo-serietv { background: linear-gradient(135deg, #7c3aed, #38bdf8); }
 
 .global-search-row-info {
@@ -3828,6 +3830,7 @@ html[data-tema].avanzamento-in-salvataggio button[onclick^="modificaVolumiLettiM
 .scheda-manga { --scheda-colore: var(--fg-manga); }
 .scheda-libri { --scheda-colore: var(--fg-libri); }
 .scheda-cinema { --scheda-colore: var(--fg-cinema); }
+.scheda-giochi { --scheda-colore: var(--fg-giochi); }
 html[data-tema] .scheda-opera-attesa { margin: 12px 0; color: var(--fg-tenue); font-weight: 600; }
 
 .scheda-opera-testa { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }

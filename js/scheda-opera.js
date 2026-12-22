@@ -14,7 +14,8 @@ const SCHEDA_TIPI_ = {
     serietv: { nome: 'Serie TV', icona: '📡' },
     manga: { nome: 'Manga', icona: '📚' },
     libri: { nome: 'Libri', icona: '📗' },
-    cinema: { nome: 'Cinema', icona: '🎬' }
+    cinema: { nome: 'Cinema', icona: '🎬' },
+    giochi: { nome: 'Giochi da Tavolo', icona: '🎲' } // Richiesta 87: "titolo" della scheda = id del gioco
 };
 
 let schedaOpera_ = null; // { tipo, titolo, tramaAperta, trama } della scheda aperta
@@ -33,12 +34,16 @@ async function caricaListaScheda_(tipo) {
         libriList = (await getLibriDataSB_()) || [];
     } else if (tipo === 'cinema') {
         cinemaList = (await getCinemaDataSB_()) || [];
+    } else if (tipo === 'giochi') {
+        giochiList = (await getGiochiDataSB_()) || [];
     }
 }
 
 function operaScheda_(tipo, titolo) {
     const liste = { anime: animeList, serietv: serieTvList, manga: mangaList, libri: libriList, cinema: cinemaList };
     const t = String(titolo || '').trim();
+    // i giochi si cercano per id: due giochi possono avere lo stesso titolo
+    if (tipo === 'giochi') return (giochiList || []).find(function(g) { return String(g.id) === t; }) || null;
     return (liste[tipo] || []).find(function(x) { return x && String(x.titolo || '').trim() === t; }) || null;
 }
 
@@ -181,6 +186,14 @@ function datiSchedaOpera_(tipo, o) {
               (o.streaming ? '' : bottoneScheda_('streaming', '📺 Passa a streaming', 'Sposta tra i film da vedere in streaming'));
         d.sx = simili + condividi;
         d.dx = bottoneScheda_('elimina', '🗑️', visto ? 'Non puoi eliminare un film già visto' : 'Elimina film', { classe: 'pericolo', disabilitato: visto });
+    } else if (tipo === 'giochi') {
+        const base = titoloBaseGioco_(o);
+        const durata = intervalloTesto_(o.durMin, o.durMax);
+        d.meta = [o.stato, o.tipo === 'espansione' ? 'Espansione' + (base ? ' di ' + base : '') : 'Gioco'];
+        d.dati = rigaDato_('Giocatori', esc_(intervalloTesto_(o.giocMin, o.giocMax))) +
+            rigaDato_('Durata', durata ? esc_(durata) + ' minuti' : '') + rigaDato_('Età', o.eta ? esc_(o.eta) + '+' : '');
+        d.sx = (o.bggId ? bottoneScheda_('bgg', 'ℹ️ BoardGameGeek', 'Apri la scheda su BoardGameGeek') : '') + condividi;
+        d.dx = modifica + elimina;
     }
     return d;
 }
@@ -198,8 +211,9 @@ function renderSchedaOpera_() {
     const conf = SCHEDA_TIPI_[tipo];
     const d = datiSchedaOpera_(tipo, o);
     const meta = d.meta.filter(function(x) { return x !== null && x !== undefined && String(x).trim() !== ''; }).map(esc_).join(' · ');
-    const copertina = o.immagine
-        ? '<button type="button" class="scheda-opera-figurina" data-azione="copertina" title="Ingrandisci la copertina"><img src="' + esc_(o.immagine) + '" alt="Copertina di ' + esc_(o.titolo) + '"></button>'
+    const immagine = o.immagine || o.copertina || o.miniatura || ''; // copertina: giochi
+    const copertina = immagine
+        ? '<button type="button" class="scheda-opera-figurina" data-azione="copertina" title="Ingrandisci la copertina"><img src="' + esc_(immagine) + '" alt="Copertina di ' + esc_(o.titolo) + '"></button>'
         : '<div class="scheda-opera-figurina scheda-opera-senza" aria-hidden="true">' + conf.icona + '</div>';
     const tramaTesto = schedaOpera_.trama === null ? 'Carico la trama…' : (schedaOpera_.trama || 'Nessuna trama salvata per quest\'opera.');
 
@@ -217,14 +231,15 @@ function renderSchedaOpera_() {
                     (d.dati ? '<div class="scheda-opera-dati">' + d.dati + '</div>' : '') +
                 '</div>' +
             '</div>' +
+            (tipo === 'giochi' ? '' : // i giochi non hanno trama
             '<details class="scheda-opera-trama"' + (schedaOpera_.tramaAperta ? ' open' : '') + '><summary>Trama</summary>' +
-                '<div class="scheda-opera-trama-testo">' + esc_(tramaTesto) + '</div></details>' +
+                '<div class="scheda-opera-trama-testo">' + esc_(tramaTesto) + '</div></details>') +
             '<div class="scheda-opera-azioni"><div class="scheda-opera-azioni-sx">' + d.sx + '</div><div class="scheda-opera-azioni-dx">' + d.dx + '</div></div>' +
         '</div>';
 
     box.querySelector('.close-modal').onclick = chiudiSchedaOpera;
     const trama = box.querySelector('.scheda-opera-trama');
-    trama.addEventListener('toggle', function() {
+    if (trama) trama.addEventListener('toggle', function() {
         if (!schedaOpera_) return;
         schedaOpera_.tramaAperta = trama.open;
         if (trama.open && schedaOpera_.trama === null) caricaTramaScheda_();
@@ -298,10 +313,14 @@ function azioneSchedaOpera_(azione, btn, evento) {
             visto: function() { toggleVisioneCinemaLista(t, true); }, nonVisto: function() { toggleVisioneCinemaLista(t, false); },
             streaming: function() { trasformaCinemaInStreamingLista(t); }, dataVisione: function() { modificaDataVisioneCinemaLista(t); },
             simili: function() { suggCinema_(t); }, elimina: function() { eliminaCinemaLista(t); }
+        },
+        giochi: {
+            bgg: function() { window.open('https://boardgamegeek.com/boardgame/' + o.bggId, '_blank', 'noopener,noreferrer'); },
+            modifica: function() { apriModificaGioco(o.id); }, elimina: function() { rimuoviGioco(o.id); }
         }
     };
-    if (azione === 'copertina') { if (o.immagine) apriLightbox(o.immagine); return; }
-    if (azione === 'condividi') { condividiOpera(tipo, t); return; }
+    if (azione === 'copertina') { const img = o.immagine || o.copertina || o.miniatura; if (img) apriLightbox(img); return; }
+    if (azione === 'condividi') { condividiOpera(tipo, tipo === 'giochi' ? o.id : t); return; }
     const f = (mappe[tipo] || {})[azione];
     if (f) f();
     if (azione === 'preferito' || azione === 'pin') renderSchedaOpera_();

@@ -185,6 +185,7 @@ function renderListGiochi() {
     const countEl = document.getElementById('countGiochi');
     if (countEl) countEl.textContent = filtrati.length + ' di ' + giochiList.length;
     listeEsportabili_.giochi = filtrati; // Richiesta 79: ⬇️ Esporta usa le righe mostrate
+    aggiornaSchedaOpera_('giochi'); // Richiesta 87: ridisegna la scheda del gioco se è aperta
 
     filtrati.forEach(function(item) {
         const tr = document.createElement('tr');
@@ -412,6 +413,7 @@ document.getElementById('giochiForm').onsubmit = function(e) {
     const azione = isEdit ? updateGiocoSB_(targetEditIdGiochi, dati) : addGiocoSB_(dati);
     azione.then(function(data) {
         giochiList = data || [];
+        ricercaGlobaleIndice = null; // Richiesta 87: la ricerca della Home si ricarica
         chiudiModale('Giochi');
         renderListGiochi();
         showToast(isEdit ? 'Gioco aggiornato' : 'Gioco aggiunto', 'success');
@@ -430,6 +432,7 @@ window.rimuoviGioco = function(id) {
     if (!confirm("Eliminare definitivamente '" + item.titolo + "'?")) return;
     deleteGiocoSB_(id).then(function(data) {
         giochiList = data || [];
+        ricercaGlobaleIndice = null; // Richiesta 87: la ricerca della Home si ricarica
         renderListGiochi();
         showToast('Gioco eliminato', 'success');
     }).catch(function(err) {

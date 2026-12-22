@@ -29,6 +29,9 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   ★ e 📌 di anime e manga leggono lo stato dalle classi del pulsante (`is-favorite`,
   `is-priority`): la scheda passa un pulsante finto con le classi giuste. La scheda sta a
   z-index 990, sotto le altre finestre (1000), così modifica, episodi e voto si aprono sopra.
+  I giochi da tavolo si cercano e si aprono per **id**, non per titolo (Richiesta 87). Una sezione
+  nuova va aggiunta anche alla ricerca della Home (`getIndiceRicercaSB_`, gruppi, etichette) e a
+  `SCHEDA_TIPI_`.
   Sono script normali: due `let`/`const` globali con lo stesso nome in file diversi bloccano
   l'intero file caricato dopo. Prima di un nome globale nuovo, cercalo in tutti i JS.
 - **⬇️ Esporta di sezione** (Richiesta 79, `js/esporta-vista.js`): pulsante nella barra filtri di
