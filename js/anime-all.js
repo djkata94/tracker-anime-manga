@@ -35,6 +35,7 @@ function switchViewOra_(viewName) {
             // Togli illuminazione da tutti i bottoni navbar
             document.querySelectorAll('.navbar .btn-nav').forEach(btn => btn.classList.remove('active-view'));
             if (viewName === 'home') {
+                azzeraIndiceRicerca_(); // Richiesta 90: la ricerca rilegge i titoli
                 document.getElementById('homeView').style.display = 'flex';
                 document.getElementById('nav-home').classList.add('active-view');
                 caricaWidgetInCorso(); // Ricarica il widget "In Corso" per riflettere eventuali modifiche fatte altrove

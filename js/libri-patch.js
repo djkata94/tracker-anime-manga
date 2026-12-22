@@ -501,7 +501,7 @@ function statoBadgeLibro_(stato) {
                 }
                 // La ricerca globale usa una cache: va invalidata o il nuovo
                 // libro non comparirebbe tra i risultati fino al reload.
-                ricercaGlobaleIndice = null;
+                azzeraIndiceRicerca_();
                 document.getElementById('btnSalvaLibri').innerText = 'Salva';
                 chiudiModale('Libri');
                 renderListLibri();
@@ -523,7 +523,7 @@ function statoBadgeLibro_(stato) {
             if (confirm("Eliminare definitivamente '" + titolo + "'?")) {
                 deleteLibroSB_(titolo).then(function(data) {
                     libriList = data || [];
-                    ricercaGlobaleIndice = null;
+                    azzeraIndiceRicerca_();
                     renderListLibri();
                     showToast('Libro eliminato', 'success');
                 }).catch(function(err) {

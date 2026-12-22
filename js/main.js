@@ -2267,6 +2267,16 @@ setTimeout(caricaWidgetCinemaProssimi, 1000);
 // l'indice, è istantanea perché lavora tutta lato client.
 let ricercaGlobaleIndice = null;
 let ricercaGlobaleCaricamento = false;
+let ricercaGlobaleGiro_ = 0; // cresce a ogni azzeramento: un caricamento partito prima non vale più
+
+// Richiesta 90: butta i titoli tenuti in cache, la prossima ricerca li rilegge.
+// Si chiama quando si torna in Home (copre ogni modifica fatta nelle altre
+// sezioni), quando si chiude la scheda dell'opera e dopo i salvataggi di Libri e Giochi.
+function azzeraIndiceRicerca_() {
+    ricercaGlobaleIndice = null;
+    ricercaGlobaleCaricamento = false;
+    ricercaGlobaleGiro_++;
+}
 let ricercaGlobaleRisultatiFlat = [];
 let ricercaGlobaleAttivo = -1;
 let ricercaGlobaleTimer = null;
@@ -2341,17 +2351,20 @@ function garantisciIndiceRicercaGlobale(callback) {
     if (ricercaGlobaleCaricamento) { return; }
 
     ricercaGlobaleCaricamento = true;
+    const giro = ricercaGlobaleGiro_;
     mostraStatoRicercaGlobale('⏳ Carico i titoli...');
 
     getIndiceRicercaSB_()
         .then(function (data) {
+            if (giro !== ricercaGlobaleGiro_) return; // azzerato nel frattempo: dati vecchi
             ricercaGlobaleIndice = data || [];
             ricercaGlobaleCaricamento = false;
             callback();
         })
         .catch(function (err) {
             console.error('Errore nel caricamento dell\'indice di ricerca:', err);
-            ricercaGlobaleIndice = [];
+            if (giro !== ricercaGlobaleGiro_) return;
+            ricercaGlobaleIndice = null; // la prossima ricerca riprova da sola
             ricercaGlobaleCaricamento = false;
             mostraStatoRicercaGlobale('⚠️ Impossibile caricare i titoli. Riprova.');
         });
@@ -2573,20 +2586,21 @@ function aggiornaEvidenziazioneAttivaRicercaGlobale() {
     const wrap = document.getElementById('globalSearchWrap');
     if (!input || !wrap) return;
 
-    // Precarica l'indice al primo focus, così quando l'utente inizia a
+    // Precarica l'indice al focus (se non è già in cache), così quando l'utente inizia a
     // digitare la ricerca è già pronta e istantanea.
     input.addEventListener('focus', function () {
         garantisciIndiceRicercaGlobale(function () {
-            if (input.value.trim()) eseguiRicercaGlobale(input.value);
+            // al termine si cerca quello che c'è scritto ADESSO nella casella
+            eseguiRicercaGlobale(input.value);
         });
-    }, { once: true });
+    });
 
     input.addEventListener('input', function () {
         clearTimeout(ricercaGlobaleTimer);
         const valore = input.value;
         ricercaGlobaleTimer = setTimeout(function () {
             if (ricercaGlobaleIndice === null) {
-                garantisciIndiceRicercaGlobale(function () { eseguiRicercaGlobale(valore); });
+                garantisciIndiceRicercaGlobale(function () { eseguiRicercaGlobale(input.value); });
             } else {
                 eseguiRicercaGlobale(valore);
             }

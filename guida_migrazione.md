@@ -2446,3 +2446,9 @@ Richiesta dell'owner del 22/12/2026, seguito della 88: gli episodi di una stagio
 - **Corretto anche**: i titoli con l'apostrofo o le virgolette finivano nella spunta con una barra in più (`L\'...`), quindi il salvataggio non trovava la serie. Ora sono scritti come attributo HTML.
 - `index.html`: titolo "Novità da TMDB" e pulsante "Applica selezionate". Patch notes 1.3.5.
 - **Prove** in locale con un database finto in memoria: 8→10, stagione nuova su "L'amica geniale", titolo con virgolette, stagione vista proposta senza spunta e non toccata, totale sotto i visti non proposto, serie abbandonata, secondo giro senza doppioni.
+
+## Richiesta 90 — Ricerca della Home sempre aggiornata (nessuna patch notes: ritocco minore)
+Richiesta dell'owner del 22/12/2026: un anime, un manga, una serie TV o un film appena aggiunto si trovava nella ricerca della Home solo ricaricando la pagina. **Causa**: l'indice dei titoli si caricava una volta sola; solo Libri e Giochi lo azzeravano dopo un salvataggio.
+- `js/main.js`: `azzeraIndiceRicerca_()` butta l'indice; la ricerca successiva lo rilegge. Chiamata al ritorno in Home (`js/anime-all.js`, `switchView`), alla chiusura della scheda dell'opera (`js/scheda-opera.js`) e nei salvataggi di Libri e Giochi. Scelta al posto di un azzeramento in ogni salvataggio: la ricerca esiste solo in Home, e così non si può dimenticare un punto nuovo.
+- Un caricamento già partito quando l'indice viene azzerato non conta più (`ricercaGlobaleGiro_`). A fine caricamento si cerca il testo scritto in quel momento, non quello di quando era partito. Se il caricamento fallisce, la ricerca dopo riprova da sola (prima restava vuota fino al ricaricamento).
+- **Prove** in locale: opere aggiunte nelle quattro sezioni e trovate al ritorno in Home; eliminazione dalla scheda; indice riusato tra due ricerche di fila; testo cambiato durante un caricamento lento; azzeramento a caricamento in corso; rete assente e poi tornata.

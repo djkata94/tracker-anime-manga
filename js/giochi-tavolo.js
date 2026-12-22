@@ -413,7 +413,7 @@ document.getElementById('giochiForm').onsubmit = function(e) {
     const azione = isEdit ? updateGiocoSB_(targetEditIdGiochi, dati) : addGiocoSB_(dati);
     azione.then(function(data) {
         giochiList = data || [];
-        ricercaGlobaleIndice = null; // Richiesta 87: la ricerca della Home si ricarica
+        azzeraIndiceRicerca_(); // Richiesta 87: la ricerca della Home si ricarica
         chiudiModale('Giochi');
         renderListGiochi();
         showToast(isEdit ? 'Gioco aggiornato' : 'Gioco aggiunto', 'success');
@@ -432,7 +432,7 @@ window.rimuoviGioco = function(id) {
     if (!confirm("Eliminare definitivamente '" + item.titolo + "'?")) return;
     deleteGiocoSB_(id).then(function(data) {
         giochiList = data || [];
-        ricercaGlobaleIndice = null; // Richiesta 87: la ricerca della Home si ricarica
+        azzeraIndiceRicerca_(); // Richiesta 87: la ricerca della Home si ricarica
         renderListGiochi();
         showToast('Gioco eliminato', 'success');
     }).catch(function(err) {

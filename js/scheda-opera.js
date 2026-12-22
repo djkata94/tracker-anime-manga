@@ -83,6 +83,7 @@ function chiudiSchedaOpera() {
     const box = document.getElementById('schedaOperaOverlay');
     if (box) box.classList.remove('active');
     schedaOpera_ = null;
+    azzeraIndiceRicerca_(); // Richiesta 90: dalla scheda si può modificare o eliminare
 }
 window.chiudiSchedaOpera = chiudiSchedaOpera;
 
