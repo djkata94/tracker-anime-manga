@@ -1651,6 +1651,25 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
                 : { nuove: oltre.slice(0, primaVuota), saltate: oltre.slice(primaVuota) };
         }
 
+        // Richiesta 89: stagioni già salvate con un numero di episodi diverso da
+        // TMDB (una stagione annunciata può cambiare prima dell'uscita). Si
+        // propongono soltanto, decide l'utente. Mai un totale più basso degli
+        // episodi già visti. Una vecchia stagione già vista per intero si propone
+        // senza spunta: di solito è una divisione diversa o una correzione a mano.
+        function totaliCambiatiTMDB_(titolo, stagioni, maxSalvata) {
+            const t = String(titolo || '').trim();
+            return (stagioni || []).map(function(s) {
+                const numero = parseInt(s.numero) || 0;
+                const episodi = parseInt(s.episodi) || 0;
+                const riga = (episodiSerieTvList || []).find(function(e) { return (e.titolo || '').trim() === t && e.numero === numero; });
+                if (!riga || numero > maxSalvata || episodi <= 0) return null;
+                const totali = parseInt(riga.episodiTotali) || 0;
+                const visti = parseInt(riga.episodiVisti) || 0;
+                if (episodi === totali || episodi < visti) return null;
+                return { numero: numero, da: totali, a: episodi, spunta: numero === maxSalvata || visti < totali };
+            }).filter(Boolean).sort(function(a, b) { return a.numero - b.numero; });
+        }
+
         // 🔄 Rilegge la serie da TMDB e aggiunge solo le stagioni nuove
         // (numero maggiore del massimo già salvato). Non cancella e non
         // sovrascrive mai nulla: le correzioni restano manuali.
@@ -1800,8 +1819,9 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
         //   Equivale a premere il 🔄 di riga su ogni serie, ma con un unico
         //   overlay di conferma: mostra titolo/stagione/episodi trovati, fa
         //   spuntare cosa aggiungere e salva solo le stagioni selezionate.
+        //   Dalla Richiesta 89 confronta anche gli episodi delle stagioni salvate.
         // ==========================================
-        let bulkSerieTvRisultati = []; // [{ titolo, nuove: [{ numero, episodi }] }]
+        let bulkSerieTvRisultati = []; // [{ titolo, nuove: [{ numero, episodi }], cambiate: [{ numero, da, a, spunta }] }]
 
         window.chiudiModaleBulkSerieTv = function() {
             document.getElementById('modalOverlayBulkSerieTv').classList.remove('active');
@@ -1843,8 +1863,9 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
                     const esito = nuoveStagioniTMDB_(dettaglio.stagioni, maxSalvata);
                     const nuove = esito.nuove;
                     senzaEpisodi += esito.saltate.length;
-                    if (nuove.length > 0) {
-                        bulkSerieTvRisultati.push({ titolo: item.titolo, nuove: nuove, abbandonata: !!item.abbandonata });
+                    const cambiate = totaliCambiatiTMDB_(item.titolo, dettaglio.stagioni, maxSalvata);
+                    if (nuove.length > 0 || cambiate.length > 0) {
+                        bulkSerieTvRisultati.push({ titolo: item.titolo, nuove: nuove, cambiate: cambiate, abbandonata: !!item.abbandonata });
                     } else {
                         giaAggiornate++;
                     }
@@ -1867,25 +1888,32 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
                 + `${senzaEpisodi > 0 ? `, ${senzaEpisodi} ${senzaEpisodi === 1 ? 'stagione annunciata' : 'stagioni annunciate'} ma ancora senza episodi (${senzaEpisodi === 1 ? 'saltata' : 'saltate'})` : ''}`
                 + `${senzaLink > 0 ? `, ${senzaLink} senza collegamento TMDB (ignorate)` : ''}`
                 + `${errori > 0 ? `, ${errori} errori di lettura` : ''}.</p>`;
-            const nuoveSuAbbandonate = bulkSerieTvRisultati.filter(function(r) { return r.abbandonata; });
+            const nuoveSuAbbandonate = bulkSerieTvRisultati.filter(function(r) { return r.abbandonata && r.nuove.length > 0; });
             if (nuoveSuAbbandonate.length > 0) {
                 const stagioniAbb = nuoveSuAbbandonate.reduce(function(acc, r) { return acc + r.nuove.length; }, 0);
                 html += `<p style="color:#f87171; font-size:13px; font-weight:600;">⛔ Di cui ${stagioniAbb} nuove stagioni su ${nuoveSuAbbandonate.length} serie abbandonate: ${nuoveSuAbbandonate.map(function(r) { return r.titolo; }).join(', ')}.</p>`;
             }
 
             if (bulkSerieTvRisultati.length === 0) {
-                html += `<p style="color:var(--text-muted); padding:12px 0;">Nessuna nuova stagione trovata su TMDB. 🎉</p>`;
+                html += `<p style="color:var(--text-muted); padding:12px 0;">Nessuna novità su TMDB. 🎉</p>`;
                 container.innerHTML = html;
                 return;
             }
 
             bulkSerieTvRisultati.forEach(function(r) {
-                const safeTitle = String(r.titolo || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
+                // attributo HTML, non testo JS: con \' un titolo con l'apostrofo non si salvava (Richiesta 89)
+                const safeTitle = String(r.titolo || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
                 html += `<div style="margin:12px 0 4px 0; font-weight:700; font-size:14px;">📡 ${r.titolo}${r.abbandonata ? ' <span style="color:#f87171; font-size:12px;">⛔ abbandonata</span>' : ''}</div>`;
                 r.nuove.forEach(function(s) {
                     html += `<label style="display:flex; align-items:center; gap:8px; font-size:13px; padding:3px 0 3px 12px;">`
                         + `<input type="checkbox" class="bulk-serietv-stagione-cb" data-titolo="${safeTitle}" data-numero="${s.numero}" data-episodi="${s.episodi}" data-anno="${s.anno || ''}" checked>`
                         + `<span>Stagione ${s.numero} — ${s.episodi} episodi${s.anno ? ' (' + s.anno + ')' : ''}</span>`
+                        + `</label>`;
+                });
+                r.cambiate.forEach(function(s) {
+                    html += `<label style="display:flex; align-items:center; gap:8px; font-size:13px; padding:3px 0 3px 12px;">`
+                        + `<input type="checkbox" class="bulk-serietv-stagione-cb" data-cambio="1" data-titolo="${safeTitle}" data-numero="${s.numero}" data-episodi="${s.a}"${s.spunta ? ' checked' : ''}>`
+                        + `<span>Stagione ${s.numero} — da ${s.da} a ${s.a} episodi${s.spunta ? '' : ' <span style="color:var(--text-muted);">(già vista tutta)</span>'}</span>`
                         + `</label>`;
                 });
             });
@@ -1896,7 +1924,7 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
         window.salvaBulkSerieTvTMDB_ = async function() {
             const checked = Array.from(document.querySelectorAll('.bulk-serietv-stagione-cb:checked'));
             if (checked.length === 0) {
-                showToast('❌ Spunta almeno una stagione da aggiungere.', 'error');
+                showToast('❌ Spunta almeno una novità da applicare.', 'error');
                 return;
             }
 
@@ -1907,10 +1935,15 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
             // Raggruppa le spunte per serie
             const perSerie = {};
             const perSerieAnni = {};
+            const perSerieTotali = {}; // Richiesta 89: stagioni salvate a cui cambiare il totale
             checked.forEach(function(cb) {
                 const t = cb.getAttribute('data-titolo');
-                if (!perSerie[t]) { perSerie[t] = {}; perSerieAnni[t] = {}; }
+                if (!perSerie[t]) { perSerie[t] = {}; perSerieAnni[t] = {}; perSerieTotali[t] = {}; }
                 const numStagione = parseInt(cb.getAttribute('data-numero')) || 0;
+                if (cb.getAttribute('data-cambio')) {
+                    perSerieTotali[t][numStagione] = parseInt(cb.getAttribute('data-episodi')) || 0;
+                    return;
+                }
                 perSerie[t][numStagione] = parseInt(cb.getAttribute('data-episodi')) || 0;
                 const annoStagione = parseInt(cb.getAttribute('data-anno')) || 0;
                 if (annoStagione > 0) perSerieAnni[t][numStagione] = annoStagione;
@@ -1918,6 +1951,7 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
 
             let serieAggiornate = 0;
             let stagioniAggiunte = 0;
+            let totaliCorretti = 0;
             try {
                 for (const titolo of Object.keys(perSerie)) {
                     const titoloTrim = String(titolo).trim();
@@ -1926,11 +1960,28 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
 
                     // Rilegge le righe esistenti: aggiunge solo i numeri mancanti
                     const { data: righeEsistenti, error: errSel } = await supabaseClient
-                        .from('episodi_serie_tv').select('numero').eq('serie_titolo', titoloTrim);
+                        .from('episodi_serie_tv').select('numero,episodi_visti').eq('serie_titolo', titoloTrim);
                     if (errSel) throw errSel;
+
+                    // Totali cambiati: solo se non scendono sotto gli episodi già visti
+                    let totaliSerie = 0;
+                    for (const n of Object.keys(perSerieTotali[titolo]).map(Number)) {
+                        const riga = (righeEsistenti || []).find(function(r) { return r.numero === n; });
+                        const nuovo = perSerieTotali[titolo][n];
+                        if (!riga || nuovo <= 0 || nuovo < (parseInt(riga.episodi_visti) || 0)) continue;
+                        const { error: errTot } = await supabaseClient.from('episodi_serie_tv')
+                            .update({ episodi_totali: nuovo }).eq('serie_titolo', titoloTrim).eq('numero', n);
+                        if (errTot) throw errTot;
+                        totaliSerie++;
+                    }
+                    totaliCorretti += totaliSerie;
+
                     const esistenti = new Set((righeEsistenti || []).map(function(r) { return r.numero; }));
                     const daAggiungere = numeriSpuntati.filter(function(n) { return !esistenti.has(n); });
-                    if (daAggiungere.length === 0) continue;
+                    if (daAggiungere.length === 0) {
+                        if (totaliSerie > 0) await ricalcolaSincronizzaELoggaSerieTvSB_(titoloTrim);
+                        continue;
+                    }
 
                     for (const n of daAggiungere) {
                         const m = {};
@@ -1952,13 +2003,17 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
                 episodiSerieTvList = await getTuttiEpisodiSerieTvSB_();
                 renderListSerieTv();
                 chiudiModaleBulkSerieTv();
-                showToast(`📡 Aggiunte ${stagioniAggiunte} stagioni su ${serieAggiornate} serie`, 'success');
+                const fatto = [];
+                if (stagioniAggiunte > 0) fatto.push(`${stagioniAggiunte === 1 ? 'aggiunta 1 stagione' : 'aggiunte ' + stagioniAggiunte + ' stagioni'}`);
+                if (totaliCorretti > 0) fatto.push(`${totaliCorretti === 1 ? 'aggiornati gli episodi di 1 stagione' : 'aggiornati gli episodi di ' + totaliCorretti + ' stagioni'}`);
+                const riepilogo = fatto.join(', ') || 'niente da cambiare';
+                showToast('📡 ' + riepilogo.charAt(0).toUpperCase() + riepilogo.slice(1), 'success');
             } catch (err) {
                 console.error('Errore salvataggio bulk serie TV:', err);
                 showToast('❌ Errore durante il salvataggio: ' + (err && err.message ? err.message : err), 'error');
             } finally {
                 btnSalva.disabled = false;
-                btnSalva.innerText = '✅ Aggiungi selezionate';
+                btnSalva.innerText = '✅ Applica selezionate';
             }
         };
 

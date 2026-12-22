@@ -441,7 +441,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
         <h2 style="margin:0; font-size:24px; font-weight:700;">Catalogo Serie TV</h2>
         <div style="display: flex; gap: 10px;">
-            <button id="btnAggiornaTutteSerieTv" class="btn btn-serietv" onclick="aggiornaTutteSerieTvDaTMDB()" title="Cerca nuove stagioni su TMDB per tutte le serie non concluse">🔄 Aggiorna tutte</button>
+            <button id="btnAggiornaTutteSerieTv" class="btn btn-serietv" onclick="aggiornaTutteSerieTvDaTMDB()" title="Cerca su TMDB nuove stagioni ed episodi cambiati per tutte le serie non concluse">🔄 Aggiorna tutte</button>
             <button id="btnNuovaSerieTv" class="btn btn-serietv">+ Nuova Serie TV</button>
         </div>
     </div>
@@ -1103,7 +1103,7 @@
     <div class="modal-overlay" id="modalOverlayBulkSerieTv">
         <div class="modal" style="max-width: 620px;">
             <div class="modal-header">
-                <h2 id="bulkSerieTvModalTitle" style="font-size:18px;">🔄 Nuove stagioni da TMDB</h2>
+                <h2 id="bulkSerieTvModalTitle" style="font-size:18px;">🔄 Novità da TMDB</h2>
                 <button class="close-modal" onclick="chiudiModaleBulkSerieTv()">&times;</button>
             </div>
             <div id="bulkSerieTvListContainer" class="overlay-lista" style="max-height: 60vh; overflow-y: auto; padding-right: 4px;"></div>
@@ -1113,7 +1113,7 @@
                     <button type="button" class="btn btn-nav" onclick="bulkSerieTvSelezionaTutto(false)">Nessuna</button>
                 </div>
                 <button type="button" class="btn btn-danger" onclick="chiudiModaleBulkSerieTv()">Annulla</button>
-                <button type="button" class="btn btn-serietv" id="btnSalvaBulkSerieTv" onclick="salvaBulkSerieTvTMDB_()">✅ Aggiungi selezionate</button>
+                <button type="button" class="btn btn-serietv" id="btnSalvaBulkSerieTv" onclick="salvaBulkSerieTvTMDB_()">✅ Applica selezionate</button>
             </div>
         </div>
     </div>
@@ -1559,9 +1559,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
     <script src="js/state-ui.js?v=4d8fa397"></script>
     <script src="js/anime-all.js?v=a9aab95c"></script>
-    <script src="js/serie-tv.js?v=dd5b79e5"></script>
+    <script src="js/serie-tv.js?v=1e1fb733"></script>
     <script src="js/manga.js?v=9dfb30c3"></script>
-    <script src="js/libri-patch.js?v=dc6253e2"></script>
+    <script src="js/libri-patch.js?v=630b15f4"></script>
     <script src="js/cinema.js?v=373c8322"></script>
     <script src="js/the-space.js?v=12242db0"></script>
     <script src="js/esporta-vista.js?v=fddcfe0d"></script>

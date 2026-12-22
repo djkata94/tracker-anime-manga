@@ -1242,6 +1242,10 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.3.5', titolo: 'Serie TV: episodi sempre giusti', data: '22/12/2026', punti: [
+                '🔄 Aggiorna tutte controlla anche le stagioni che hai già: se su TMDB il numero di episodi è cambiato te lo mostra (es. da 8 a 10) e decidi tu se applicarlo.',
+                'Le stagioni solo annunciate, ancora senza episodi, non vengono più proposte.'
+            ] },
             { v: '1.3.4', titolo: 'Accedi con Google', data: '21/12/2026', punti: [
                 'Nella pagina di accesso c\'è il pulsante "Accedi con Google": con la stessa Gmail del tuo account entri nel tracker di sempre, senza scrivere la password.',
                 'Email e password restano: chi entra così continua a farlo come prima.'
