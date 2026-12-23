@@ -228,3 +228,25 @@
             avanzamentoInSalvataggio_ = false;
             document.documentElement.classList.remove('avanzamento-in-salvataggio');
         }
+
+        // FINESTRE SEMPRE DALL'ALTO (Richiesta 91): il browser ricorda lo scorrimento
+        // di una finestra nascosta e lo ripropone alla riapertura. Quando una
+        // .modal-overlay passa da chiusa ad aperta, la finestra e gli elenchi al suo
+        // interno tornano in cima. Vale per tutte, anche quelle create dal JS dopo; un
+        // ridisegno a finestra gia' aperta non sposta lo scorrimento.
+        function finestraInCima_(overlay) {
+            overlay.scrollTop = 0;
+            overlay.querySelectorAll('*').forEach(function(el) {
+                if (el.scrollTop) el.scrollTop = 0;
+            });
+        }
+        new MutationObserver(function(cambi) {
+            cambi.forEach(function(c) {
+                const el = c.target;
+                if (!el.classList.contains('modal-overlay') || !el.classList.contains('active')) return;
+                if (/(^|\s)active(\s|$)/.test(c.oldValue || '')) return; // era gia' aperta
+                finestraInCima_(el);
+            });
+        }).observe(document.documentElement, {
+            subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true
+        });

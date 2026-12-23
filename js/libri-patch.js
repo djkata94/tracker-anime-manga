@@ -1564,6 +1564,7 @@ function statoBadgeLibro_(stato) {
             renderPatchNotesList();
             segnaPatchComeLette_().then(function() { aggiornaBadgePatchNotes(); });
             document.getElementById('patchDrawerBackdrop').classList.add('active');
+            document.getElementById('patchNotesList').scrollTop = 0; // Richiesta 91
             document.getElementById('patchDrawer').classList.add('open');
         };
         window.chiudiPatchNotes = function() {

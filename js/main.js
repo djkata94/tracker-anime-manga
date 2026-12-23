@@ -660,6 +660,7 @@ function mostraSinossi(titolo, tipo) {
     // Mostra l'overlay grafico
     overlay.style.pointerEvents = 'auto';
     overlay.style.opacity = '1';
+    finestraInCima_(overlay); // Richiesta 91
     document.getElementById('sinossiContent').style.transform = 'scale(1)';
     
     getSinossiSB_(titolo, tipo)
@@ -758,6 +759,7 @@ function mostraOverlayAniList_() {
     const overlay = creaOverlayAniListSeAssente_();
     overlay.style.pointerEvents = 'auto';
     overlay.style.opacity = '1';
+    finestraInCima_(overlay); // Richiesta 91
     document.getElementById('anilistContent').style.transform = 'scale(1)';
 }
 

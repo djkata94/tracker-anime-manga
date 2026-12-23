@@ -34,6 +34,9 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   `SCHEDA_TIPI_`.
   Sono script normali: due `let`/`const` globali con lo stesso nome in file diversi bloccano
   l'intero file caricato dopo. Prima di un nome globale nuovo, cercalo in tutti i JS.
+- **Finestre sempre dall'alto** (Richiesta 91): ogni finestra si apre in cima. Per le
+  `.modal-overlay` ci pensa l'osservatore in `js/state-ui.js`; una finestra fatta in altro modo
+  deve chiamare `finestraInCima_(overlay)` all'apertura.
 - **⬇️ Esporta di sezione** (Richiesta 79, `js/esporta-vista.js`): pulsante nella barra filtri di
   ogni lista; scarica PDF, Excel o TXT delle righe mostrate. Ogni `render*` di lista scrive
   `listeEsportabili_.<sezione> = filtered` dopo aver filtrato e ordinato; le colonne stanno in

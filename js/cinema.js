@@ -654,6 +654,7 @@ function formattaDataCinemaISO_(valoreGrezzo) {
 
             overlay.style.pointerEvents = 'auto';
             overlay.style.opacity = '1';
+            finestraInCima_(overlay); // Richiesta 91
             document.getElementById('cinemaInfoContent').style.transform = 'scale(1)';
         }
 
