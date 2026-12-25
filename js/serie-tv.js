@@ -811,6 +811,7 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
             // In modifica il flag nasce spuntato se la serie è già tutta vista
             const giaTuttaVista = (parseInt(item.stagioniTotali) || 0) > 0 && (parseInt(item.stagioniViste) || 0) >= (parseInt(item.stagioniTotali) || 0);
             document.getElementById('inpGiaVistaSerieTv').checked = giaTuttaVista;
+            document.getElementById('inpGiaVistaSerieTv').dataset.toccato = ''; // Richiesta 92
             // Serie verde (finita davvero): abbandonarla non ha senso.
             document.getElementById('inpAbbandonataSerieTv').checked = !!item.abbandonata;
             const eSerieVerde = giaTuttaVista && String(item.stato || '').trim().toLowerCase().includes('conclus');
@@ -823,6 +824,7 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
 
         // "Già vista" e "Abbandonata" si escludono a vicenda.
         document.getElementById('inpGiaVistaSerieTv').onchange = function() {
+            this.dataset.toccato = '1'; // spunta messa a mano, non ereditata (Richiesta 92)
             if (this.checked) document.getElementById('inpAbbandonataSerieTv').checked = false;
         };
         document.getElementById('inpAbbandonataSerieTv').onchange = function() {
@@ -844,16 +846,21 @@ function haProgressoStagioniParzialeSerieTv(titolo) {
 
             // Il flag viene valutato PRIMA di mettere il pulsante in
             // "Salvataggio...", perché può interrompere il salvataggio.
+            const itemCorrente = isEdit ? serieTvList.find(s => s.titolo === targetEditTitleSerieTv) : null;
+            const giaCompleta = !!(itemCorrente && (parseInt(itemCorrente.stagioniTotali) || 0) > 0 &&
+                (parseInt(itemCorrente.stagioniViste) || 0) >= (parseInt(itemCorrente.stagioniTotali) || 0));
+            // Richiesta 92: su una serie già vista tutta la spunta nasce accesa da sola.
+            // Le stagioni aggiunte ora restano da vedere, a meno che la spunta non sia
+            // stata rimessa a mano (come negli Anime).
+            const aggiunteStagioni = giaCompleta && sTot > (parseInt(itemCorrente.stagioniTotali) || 0);
+            const spuntaEreditata = aggiunteStagioni && !document.getElementById('inpGiaVistaSerieTv').dataset.toccato;
             let segnaComeVista = false;
-            if (flagGiaVista) {
+            if (flagGiaVista && !spuntaEreditata) {
                 if (sTot <= 0) {
                     showToast('❌ Con "Serie già vista" devi indicare almeno 1 stagione totale.', 'error');
                     return;
                 }
-                const itemCorrente = isEdit ? serieTvList.find(s => s.titolo === targetEditTitleSerieTv) : null;
-                const giaCompleta = !!(itemCorrente && (parseInt(itemCorrente.stagioniTotali) || 0) > 0 &&
-                    (parseInt(itemCorrente.stagioniViste) || 0) >= (parseInt(itemCorrente.stagioniTotali) || 0));
-                if (!(isEdit && giaCompleta)) {
+                if (!giaCompleta || aggiunteStagioni) {
                     const statoForm = document.getElementById('inpStatoSerieTv').value || 'In corso';
                     const coloreRisultante = calcolaColoreVisioneSerieTv_(sTot, sTot, statoForm, true);
                     const etichettaColore = (coloreRisultante === 'verde') ? 'verde (completata)' :

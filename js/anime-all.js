@@ -321,7 +321,10 @@ function switchViewOra_(viewName) {
                      stato: stato, stagioniTotali: stagioniTotali, filmTotali: filmTotali, eventoLoggato: null };
         }
 
-        async function ricalcolaSincronizzaELoggaSB_(titolo) {
+        // senzaLog (Richiesta 92): con "già visto per intero" le viste sono già state
+        // scritte uguali ai totali; se una stagione non ha il totale il ricalcolo scende,
+        // ma non è un passo indietro fatto dall'utente e non va scritto nel log.
+        async function ricalcolaSincronizzaELoggaSB_(titolo, senzaLog) {
             const titoloTrim = String(titolo).trim();
             const { data: righePrima, error: errPrima } = await supabaseClient
                 .from('anime').select('stagioni_viste,film_visti').eq('titolo', titoloTrim);
@@ -336,7 +339,7 @@ function switchViewOra_(viewName) {
 
             let eventoDaLoggare = null;
             let valPrec = '', valNuovo = '';
-            if (risultato.stagioniViste !== vecchieStagioniViste || risultato.filmVisti !== vecchiFilmVisti) {
+            if (!senzaLog && (risultato.stagioniViste !== vecchieStagioniViste || risultato.filmVisti !== vecchiFilmVisti)) {
                 const tuttoVisto = (risultato.stagioniViste === risultato.stagioniTotali) && (risultato.filmVisti === risultato.filmTotali);
                 const statoConclusoOra = String(risultato.stato).trim().toLowerCase().includes('conclus');
                 valPrec = vecchieStagioniViste + ' stagioni / ' + vecchiFilmVisti + ' film';
@@ -380,7 +383,7 @@ function switchViewOra_(viewName) {
                 if (filmTotaliNuovi > 0) await aggiungiRigheEpisodiSB_(dati.titolo, 'Film', 1, filmTotaliNuovi);
                 if (dati.segnaComeVista) {
                     await segnaEpisodiComeVistiAnimeSB_(dati.titolo);
-                    await ricalcolaSincronizzaELoggaSB_(dati.titolo);
+                    await ricalcolaSincronizzaELoggaSB_(dati.titolo, true);
                 }
             } catch (epErr) {
                 console.error("Errore durante la creazione delle righe episodi per '" + dati.titolo + "': " + epErr);
@@ -437,7 +440,7 @@ function switchViewOra_(viewName) {
                 if (dati.segnaComeVista) {
                     await segnaEpisodiComeVistiAnimeSB_(nuovoTitoloEffettivo);
                 }
-                risultatoProgresso = await ricalcolaSincronizzaELoggaSB_(nuovoTitoloEffettivo);
+                risultatoProgresso = await ricalcolaSincronizzaELoggaSB_(nuovoTitoloEffettivo, !!dati.segnaComeVista);
             } catch (epErr) {
                 console.error("Errore durante la sincronizzazione episodi per '" + nuovoTitoloEffettivo + "': " + epErr);
             }
@@ -1677,6 +1680,7 @@ function switchViewOra_(viewName) {
             document.getElementById('inpFilmVistiAnime').value = 0;
             document.getElementById('inpImmagineAnime').value = ''; // <--- NUOVO: Svuota campo immagine
             document.getElementById('inpGiaVistoAnime').checked = false;
+            document.getElementById('inpGiaVistoAnime').dataset.toccato = '';
             document.getElementById('inpAbbandonataAnime').checked = false;
             document.getElementById('inpAbbandonataAnime').disabled = false;
             // Uncheck tutti i checkbox generi anime
@@ -1708,6 +1712,7 @@ function switchViewOra_(viewName) {
                 (parseInt(item.stagioniViste) || 0) >= (parseInt(item.stagioniTotali) || 0) &&
                 (parseInt(item.filmVisti) || 0) >= (parseInt(item.filmTotali) || 0);
             document.getElementById('inpGiaVistoAnime').checked = giaTuttoVistoAnime;
+            document.getElementById('inpGiaVistoAnime').dataset.toccato = ''; // Richiesta 92
             // Anime verde (finito davvero): abbandonarlo non ha senso.
             document.getElementById('inpAbbandonataAnime').checked = !!item.abbandonata;
             const eAnimeVerde = giaTuttoVistoAnime && String(item.stato || '').trim().toLowerCase().includes('conclus');
@@ -1727,6 +1732,7 @@ function switchViewOra_(viewName) {
 
         // "Già visto" e "Abbandonato" si escludono a vicenda.
         document.getElementById('inpGiaVistoAnime').onchange = function() {
+            this.dataset.toccato = '1'; // spunta messa a mano, non ereditata (Richiesta 92)
             if (this.checked) document.getElementById('inpAbbandonataAnime').checked = false;
         };
         document.getElementById('inpAbbandonataAnime').onchange = function() {
@@ -1764,19 +1770,25 @@ function switchViewOra_(viewName) {
             // (solo quelle con totale noto, come per le serie).
             const flagGiaVistoAnime = document.getElementById('inpGiaVistoAnime').checked;
             const isEditAnimeFlag = !!targetEditTitleAnime;
+            const itemCorrenteAnime = isEditAnimeFlag ? animeList.find(a => a.titolo === targetEditTitleAnime) : null;
+            const giaTuttoVisto = !!(itemCorrenteAnime &&
+                ((parseInt(itemCorrenteAnime.stagioniTotali) || 0) + (parseInt(itemCorrenteAnime.filmTotali) || 0)) > 0 &&
+                (parseInt(itemCorrenteAnime.stagioniViste) || 0) >= (parseInt(itemCorrenteAnime.stagioniTotali) || 0) &&
+                (parseInt(itemCorrenteAnime.filmVisti) || 0) >= (parseInt(itemCorrenteAnime.filmTotali) || 0));
+            // Richiesta 92: su un anime già visto tutto la spunta nasce accesa da sola.
+            // Se si aggiungono stagioni o film quella spunta parla dei vecchi: i nuovi
+            // restano da vedere, a meno che la spunta non sia stata rimessa a mano.
+            const aggiunteAnime = giaTuttoVisto &&
+                (sTot > (parseInt(itemCorrenteAnime.stagioniTotali) || 0) || fTot > (parseInt(itemCorrenteAnime.filmTotali) || 0));
+            const spuntaEreditataAnime = aggiunteAnime && !document.getElementById('inpGiaVistoAnime').dataset.toccato;
             let segnaComeVistaAnime = false;
-            if (flagGiaVistoAnime) {
+            if (flagGiaVistoAnime && !spuntaEreditataAnime) {
                 if (sTot + fTot <= 0) {
                     alert('❌ Con "Anime già visto" devi indicare almeno 1 stagione o 1 film totale.');
                     document.getElementById('btnSalvaAnime').innerText = "Salva";
                     return;
                 }
-                const itemCorrenteAnime = isEditAnimeFlag ? animeList.find(a => a.titolo === targetEditTitleAnime) : null;
-                const giaTuttoVisto = !!(itemCorrenteAnime &&
-                    ((parseInt(itemCorrenteAnime.stagioniTotali) || 0) + (parseInt(itemCorrenteAnime.filmTotali) || 0)) > 0 &&
-                    (parseInt(itemCorrenteAnime.stagioniViste) || 0) >= (parseInt(itemCorrenteAnime.stagioniTotali) || 0) &&
-                    (parseInt(itemCorrenteAnime.filmVisti) || 0) >= (parseInt(itemCorrenteAnime.filmTotali) || 0));
-                if (!(isEditAnimeFlag && giaTuttoVisto)) {
+                if (!giaTuttoVisto || aggiunteAnime) {
                     const okVista = confirm('Segno "' + document.getElementById('inpTitoloAnime').value.trim() + '" come visto per intero: ' + sTot + ' stagioni e ' + fTot + ' film, tutti gli episodi con totale noto.\n\nProcedo con il salvataggio?');
                     if (!okVista) {
                         document.getElementById('btnSalvaAnime').innerText = "Salva";
