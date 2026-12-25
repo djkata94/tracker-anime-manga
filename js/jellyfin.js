@@ -84,6 +84,65 @@ async function aggiornaBadgeJellyfin() {
     if (owner) {
         avviaGiroJellyfin_();
         controllaTraktJellyfin_(false);
+        chiediVotoAnimeCollegati_(); // Richiesta 93
+    }
+}
+
+// VOTO DEGLI ANIME FINITI DA JELLYFIN O TRAKT (Richiesta 93). Con il + del sito la
+// finestra del voto si apre da sola; gli episodi segnati dalla Edge Function invece non
+// passano dal sito. A ogni controllo si guardano le opere avanzate da lì negli ultimi 30
+// giorni: se un anime Concluso è visto tutto e senza voto, si apre la stessa finestra.
+// Chiusa senza votare, non si ripresenta più su quel dispositivo per quell'anime (salvo
+// stagioni o film nuovi). Se c'è già una finestra aperta aspetta che si chiuda.
+const VOTI_SALTATI_CHIAVE = 'nt-voti-saltati';
+let votoCollegatiInCorso_ = false;
+let votoCollegatiAttesa_ = null;
+
+function chiaveVotoSaltato_(a) {
+    return a.titolo + '|' + a.stagioniTotali + '|' + a.filmTotali;
+}
+
+function votiSaltati_() {
+    try { return JSON.parse(localStorage.getItem(VOTI_SALTATI_CHIAVE)) || []; } catch (e) { return []; }
+}
+
+function segnaVotoSaltato_(titolo) {
+    const a = (animeList || []).find(function(x) { return x.titolo === titolo; });
+    if (!a) return;
+    const chiave = chiaveVotoSaltato_(a);
+    const lista = votiSaltati_().filter(function(x) { return x !== chiave; });
+    lista.push(chiave);
+    try { localStorage.setItem(VOTI_SALTATI_CHIAVE, JSON.stringify(lista.slice(-100))); } catch (e) { /* memoria del browser spenta */ }
+}
+
+async function chiediVotoAnimeCollegati_() {
+    if (votoCollegatiInCorso_ || document.visibilityState === 'hidden') return;
+    votoCollegatiInCorso_ = true;
+    clearTimeout(votoCollegatiAttesa_);
+    try {
+        const da = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+        const ev = await supabaseClient.from('jellyfin_eventi').select('opera_titolo')
+            .eq('stato', 'applicato').in('opera_tipo', ['anime', 'anime_film']).gte('elaborato_il', da);
+        if (ev.error) throw ev.error;
+        const titoli = new Set((ev.data || []).map(function(r) { return r.opera_titolo; }).filter(Boolean));
+        if (titoli.size === 0) return;
+        const lista = await getAnimeDataSB_();
+        const saltati = votiSaltati_();
+        const daVotare = lista.find(function(a) {
+            return titoli.has(a.titolo) && a.coloreVisione === 'verde' && a.valutazione === '-'
+                && saltati.indexOf(chiaveVotoSaltato_(a)) === -1;
+        });
+        if (!daVotare) return;
+        if (document.querySelector('.modal-overlay.active')) {
+            votoCollegatiAttesa_ = setTimeout(chiediVotoAnimeCollegati_, 10000);
+            return;
+        }
+        animeList = lista;
+        apriVotoAnime(daVotare.titolo, true);
+    } catch (err) {
+        console.warn('Voto degli anime collegati non disponibile: ' + (err && err.message ? err.message : err));
+    } finally {
+        votoCollegatiInCorso_ = false;
     }
 }
 

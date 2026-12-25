@@ -531,6 +531,7 @@ function switchViewOra_(viewName) {
         // ==========================================
         let votoAnimeTargetTitolo = null;
         let votoAnimeSelezionato = 0;
+        let votoAnimeAutomatico = false; // finestra aperta da sola, non dal pulsante ⭐ (Richiesta 93)
 
         function disegnaGrigliaVotoAnime_() {
             const grid = document.getElementById('votoAnimeGrid');
@@ -563,6 +564,7 @@ function switchViewOra_(viewName) {
                 return;
             }
             votoAnimeTargetTitolo = titolo;
+            votoAnimeAutomatico = !!automatico;
             votoAnimeSelezionato = 0;
             disegnaGrigliaVotoAnime_();
             document.getElementById('votoAnimeValore').textContent = '–';
@@ -574,6 +576,15 @@ function switchViewOra_(viewName) {
 
         window.chiudiModaleVotoAnime = function() {
             document.getElementById('modalOverlayVotoAnime').classList.remove('active');
+            // Richiesta 93: chiusa senza votare, non si ripresenta; poi si guarda se ce n'è un altro
+            if (votoAnimeAutomatico && votoAnimeTargetTitolo) {
+                const a = (animeList || []).find(function(x) { return x.titolo === votoAnimeTargetTitolo; });
+                if (a && a.valutazione === '-') segnaVotoSaltato_(votoAnimeTargetTitolo);
+                setTimeout(function() {
+                    if (document.getElementById('btnJellyfin').style.display !== 'none') chiediVotoAnimeCollegati_();
+                }, 600);
+            }
+            votoAnimeAutomatico = false;
             votoAnimeTargetTitolo = null;
             votoAnimeSelezionato = 0;
         };
