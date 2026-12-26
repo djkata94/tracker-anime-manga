@@ -21,6 +21,7 @@ import {
   type EpisodeRow,
   type Row,
 } from './detail.ts';
+import { fetchConNuovoTentativo } from './retry.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -59,6 +60,7 @@ Deno.serve(async (req) => {
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: fetchConNuovoTentativo(fetch) },
   });
 
   // Scheda di una sola opera (?tipo=anime&titolo=...): la Dashboard la chiede al clic su un titolo.

@@ -92,6 +92,8 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   `detail.ts`), che la Dashboard chiede solo al clic e mostra nella sua scheda laterale. La scheda
   comprende le note personali (scelta di Gabriele del 19/11/2026). Se cambia una colonna letta,
   aggiornare `KIND_COLUMNS` e provare le select sul database vero prima di pubblicare.
+  Le letture passano da `retry.ts` (Richiesta 94): Supabase ogni tanto ne rifiuta una con 401 a caso,
+  e senza nuovo tentativo falliva tutto il riassunto.
 - `supabaseClient` è una `const` globale, non `window.supabaseClient`.
 - Diario tecnico: `guida_migrazione.md` (una sezione "## Richiesta N" per ogni richiesta).
 
