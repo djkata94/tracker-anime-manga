@@ -3892,11 +3892,15 @@ html[data-tema] .scheda-opera-trama summary {
 }
 html[data-tema] .scheda-opera-trama-testo { margin-top: 8px; font-size: 14px; line-height: 1.6; color: var(--fg-testo); max-width: 70ch; white-space: pre-line; }
 
+/* Richiesta 96: griglia di pulsanti larghi uguali (fino a 4 colonne su PC, 2 sul telefono) */
 html[data-tema] .scheda-opera-azioni {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 8px;
     margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--fg-linea);
 }
-.scheda-opera-azioni-sx, .scheda-opera-azioni-dx { display: flex; flex-wrap: wrap; gap: 6px; }
+/* 6 e 5 pulsanti: tre colonne, così l'ultima riga non resta quasi vuota */
+html[data-tema] .scheda-manga .scheda-opera-azioni, html[data-tema] .scheda-libri .scheda-opera-azioni { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.scheda-opera-azioni-sx, .scheda-opera-azioni-dx { display: contents; }
+html[data-tema] .scheda-opera-azioni .scheda-opera-btn { min-width: 0; min-height: 38px; padding: 7px 6px; text-align: center; }
 
 html.avanzamento-in-salvataggio .scheda-opera-btn[data-azione^="volume"],
 html[data-tema].avanzamento-in-salvataggio .scheda-opera-btn[data-azione^="volume"] { opacity: 0.4; cursor: progress; }
@@ -3909,6 +3913,8 @@ html[data-tema].avanzamento-in-salvataggio .scheda-opera-btn[data-azione^="volum
     html[data-tema] .scheda-opera-info h2 { font-size: 20px; }
     .scheda-opera-avanzamento, .scheda-opera-dati { grid-column: 1 / -1; }
     html[data-tema] .scheda-opera-dato > span { min-width: 80px; }
+    html[data-tema] .scheda-opera .scheda-opera-azioni { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html[data-tema] .scheda-opera-azioni .scheda-opera-btn { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
     html[data-tema] .scheda-opera-figurina { transition: none; }
@@ -3983,4 +3989,3 @@ html[data-tema] .stat-dettaglio {
 html[data-tema] .log-titolo-apri:focus-visible { outline: 3px solid var(--fg-arancio); outline-offset: 2px; border-radius: 4px; }
 html[data-tema] .scheda-opera-trama-testo a { color: var(--primary); font-weight: 700; overflow-wrap: anywhere; }
 html[data-tema] .scheda-opera-trama-testo { overflow-wrap: anywhere; }
-.scheda-opera-azioni-dx { margin-left: auto; } /* Modifica ed Elimina a destra anche quando vanno a capo */

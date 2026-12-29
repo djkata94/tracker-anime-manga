@@ -71,7 +71,7 @@ async function apriSchedaOpera(tipo, titolo) {
     } catch (err) {
         console.error('Scheda dell\'opera: dati non caricati', err);
         box.innerHTML = '<div class="modal scheda-opera scheda-' + tipo + '"><p class="scheda-opera-attesa">Non riesco a caricare la scheda. Controlla la connessione e riprova.</p>' +
-            '<div class="scheda-opera-azioni"><span></span><button type="button" class="btn btn-nav" onclick="chiudiSchedaOpera()">Chiudi</button></div></div>';
+            '<div class="scheda-opera-azioni"><button type="button" class="btn btn-nav" onclick="chiudiSchedaOpera()">Chiudi</button></div></div>';
         return;
     }
     if (schedaOpera_ !== richiesta) return; // chiusa o cambiata durante il caricamento

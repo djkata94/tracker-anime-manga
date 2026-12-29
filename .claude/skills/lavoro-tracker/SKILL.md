@@ -114,7 +114,9 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 - Prima di implementare qualcosa di visibile chiedi la disposizione con `AskUserQuestion`,
   con anteprime, e metti per prima l'opzione consigliata.
 - Un ritocco chiesto "da PC" **non deve cambiare il telefono** (e viceversa): usa le media query.
-- Bottoni delle schede: a sinistra ℹ️ e gli altri bottoni, a destra sempre ✏️ e poi 🗑️.
+- Bottoni delle schede nelle liste: a sinistra ℹ️ e gli altri bottoni, a destra sempre ✏️ e poi 🗑️.
+  Nella **scheda dell'opera** invece (Richiesta 96): griglia di pulsanti larghi uguali, con Modifica
+  ed Elimina per ultimi; niente gruppo staccato a destra, a Gabriele non piace.
 - Schede su telefono compatte (tre colonne con molti campi); prima di una lista nuova proponi
   il raggruppamento dei campi.
 - Niente refactor non richiesti; resta nello stile del codice esistente (nomi e commenti in italiano).

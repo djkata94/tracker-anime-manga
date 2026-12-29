@@ -2485,3 +2485,9 @@ Quattro richieste dell'owner del 29/12/2026, in un'unica patch.
 - **Log della Home**: il titolo apre la scheda dell'opera (clic o tastiera), `LOG_TIPO_SCHEDA_` in `js/main.js`. Se l'opera è stata eliminata o rinominata dopo quella voce (26 righe su 838 a oggi) compare un avviso e la scheda si chiude (`apriSchedaOpera`).
 - **Scheda dell'opera** (`js/scheda-opera.js`): blocco "Note" da aprire come la trama, solo se ci sono note; `noteScheda_` tiene solo testo e link http. I film e i giochi non hanno il campo note. Il cestino ora è "🗑️ Elimina"; Modifica ed Elimina restano a destra anche quando vanno a capo.
 - **Prove** in locale con dati finti: scheda aperta dal log per i cinque tipi, da tastiera, chiusa durante il caricamento, opera inesistente, nota con link e HTML, contatori con film misti. PC in chiaro e telefono 375 in scuro.
+
+## Richiesta 96 — Scheda dell'opera: pulsanti in griglia (nessuna patch notes: ritocco minore)
+Segnalazione dell'owner del 29/12/2026, dopo la Richiesta 95 (confermata): con la scritta "Elimina" i pulsanti andavano su due righe, con Modifica ed Elimina isolati a destra. Scelta su anteprima: griglia di pulsanti larghi uguali, Modifica ed Elimina per ultimi.
+- `css/style.css`: `.scheda-opera-azioni` è una griglia. PC: 4 colonne (3 per Manga e Libri, che hanno 6 e 5 pulsanti; i Film ne hanno 3 e riempiono la riga). Telefono: 2 colonne, pulsanti alti 44 px.
+- `js/scheda-opera.js`: tolto il segnaposto vuoto accanto a "Chiudi" nel messaggio di errore.
+- **Prove**: tutte e sei le sezioni a 1280, 375 e 360 px, nessuna scritta tagliata. Schermate in chiaro (PC) e scuro (telefono).
