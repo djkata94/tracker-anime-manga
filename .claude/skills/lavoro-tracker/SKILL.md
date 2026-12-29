@@ -207,6 +207,7 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 - Anime (Richiesta 62): ogni riga della lista è una serie intera; `anime.anilist_id` è l'ID AniList
   della **prima stagione** (Wikidata: P8729). Per risalire alla prima stagione si seguono i
   PREQUEL solo tra serie TV/web (un OVA o un film "prequel" non è l'inizio).
+- Stati e note degli anime (manga finiti, stagioni annunciate): skill `stati-anime` (Richiesta 97).
 - AniList limita le richieste (circa 30 al minuto): nelle prove lasciare qualche secondo tra un
   💡 e l'altro, altrimenti i risultati sono falsati da errori 429.
 - `tmdb-proxy` (film e serie TV da TMDB) è nel repository in `supabase/functions/tmdb-proxy/`

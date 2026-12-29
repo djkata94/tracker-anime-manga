@@ -2491,3 +2491,9 @@ Segnalazione dell'owner del 29/12/2026, dopo la Richiesta 95 (confermata): con l
 - `css/style.css`: `.scheda-opera-azioni` è una griglia. PC: 4 colonne (3 per Manga e Libri, che hanno 6 e 5 pulsanti; i Film ne hanno 3 e riempiono la riga). Telefono: 2 colonne, pulsanti alti 44 px.
 - `js/scheda-opera.js`: tolto il segnaposto vuoto accanto a "Chiudi" nel messaggio di errore.
 - **Prove**: tutte e sei le sezioni a 1280, 375 e 360 px, nessuna scritta tagliata. Schermate in chiaro (PC) e scuro (telefono).
+
+## Richiesta 97 — Skill per controllare gli stati degli anime (nessuna patch notes: non riguarda il sito)
+Richiesta dell'owner del 29/12/2026, dopo la verifica a mano dei 196 anime: rifarla nel tempo senza ripartire da zero. Scelta: una skill in chat invece di un pulsante nel sito, perché i casi dubbi chiedono ricerche e decisioni sue. Il promemoria mensile è rimandato.
+- `.claude/skills/stati-anime/`: `SKILL.md` con la leggenda, la forma delle note e la procedura; `strumenti/stati.js` legge da AniList opera originale, seguiti e annunci e stampa solo le novità rispetto all'ultimo controllo accettato. Non scrive nel database.
+- I dati (lista, collegamenti ad AniList, ultimo controllo) stanno in `.claude/stati-anime/`, fuori dal repository pubblico.
+- **Prove**: controllo vero su 193 anime in 54 secondi (gli altri 3 si guardano sul web); su una copia: manga finito, stagione annunciata, data cambiata, stato sbagliato, anime aggiunto e tolto, eccezione accettata e lasciata in sospeso, id inesistente, comandi errati.
