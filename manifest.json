@@ -1,7 +1,7 @@
 {
   "name": "NERD.TRACKER",
   "short_name": "NERD.TRACKER",
-  "description": "Tracker personale di anime, manga, serie TV e film al cinema.",
+  "description": "Tracker personale di anime, manga, serie TV, libri e film.",
   "start_url": ".",
   "scope": ".",
   "id": ".",

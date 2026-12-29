@@ -1500,9 +1500,13 @@ function renderLogAttivita(logs, filtriAttivi) {
         const isSerieTv = (tipoMedia === 'SERIE_TV');
         const isLibro = (tipoMedia === 'LIBRO');
         const badgeClass = isSerieTv ? 'log-badge-serietv' : (isAnime ? 'log-badge-anime' : (isCinema ? 'log-badge-cinema' : (isLibro ? 'log-badge-libri' : 'log-badge-manga')));
-        const badgeLabel = isSerieTv ? 'SERIE TV' : (isAnime ? 'ANIME' : (isCinema ? 'CINEMA' : (isLibro ? 'LIBRO' : 'MANGA')));
+        const badgeLabel = isSerieTv ? 'SERIE TV' : (isAnime ? 'ANIME' : (isCinema ? 'FILM' : (isLibro ? 'LIBRO' : 'MANGA')));
 
-        const titoloHtml = '<span class="log-title-highlight">' + escapeHtmlLog(log.idTitolo || 'Titolo sconosciuto') + '</span>';
+        // Richiesta 95: il titolo apre la scheda dell'opera, come la ricerca della Home
+        const tipoScheda = LOG_TIPO_SCHEDA_[tipoMedia];
+        const titoloHtml = (log.idTitolo && tipoScheda)
+            ? '<span class="log-title-highlight log-titolo-apri" role="button" tabindex="0" title="Apri la scheda" data-tipo="' + tipoScheda + '" data-titolo="' + escapeHtmlLog(log.idTitolo) + '">' + escapeHtmlLog(log.idTitolo) + '</span>'
+            : '<span class="log-title-highlight">' + escapeHtmlLog(log.idTitolo || 'Titolo sconosciuto') + '</span>';
         const valoreNuovoHtml = '<span class="log-value-highlight">' + escapeHtmlLog(log.valoreNuovo) + '</span>';
 
         // ↩️ passi indietro (Richiesta 58): le voci CORREZIONE e i vecchi
@@ -1585,6 +1589,22 @@ function renderLogAttivita(logs, filtriAttivi) {
         listEl.appendChild(li);
     });
 }
+
+// Tipo del log → tipo della scheda dell'opera (Richiesta 95)
+const LOG_TIPO_SCHEDA_ = { ANIME: 'anime', SERIE_TV: 'serietv', MANGA: 'manga', LIBRO: 'libri', CINEMA: 'cinema' };
+
+(function initTitoliLogCliccabili() {
+    const listEl = document.getElementById('systemLogList');
+    if (!listEl) return;
+    function apri(e) {
+        const el = e.target.closest('.log-titolo-apri');
+        if (!el) return;
+        e.preventDefault();
+        apriSchedaOpera(el.dataset.tipo, el.dataset.titolo);
+    }
+    listEl.addEventListener('click', apri);
+    listEl.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') apri(e); });
+})();
 
 // true se una voce di avanzamento in realtà torna indietro: tutti i numeri del
 // valore nuovo ("4", "1 stagioni / 0 film") sono <= di quelli del precedente e
@@ -2178,7 +2198,7 @@ function creaCinemaUpcomingCard(item) {
     card.innerHTML = `
         ${bannerHTML}
         <div class="progress-card-body">
-            <span class="progress-card-badge log-badge-cinema">CINEMA</span>
+            <span class="progress-card-badge log-badge-cinema">FILM</span>
             <div class="progress-card-title">${escapeHtmlLog(item.titolo || 'Senza Titolo')}</div>
             <div class="progress-card-progress">📅 ${dataUscitaLabel}</div>
             <div class="cinema-upcoming-actions">
@@ -2284,7 +2304,7 @@ let ricercaGlobaleAttivo = -1;
 let ricercaGlobaleTimer = null;
 
 const RICERCA_GLOBALE_ICONE = { anime: '📺', manga: '📚', libri: '📗', cinema: '🎬', serietv: '📡', giochi: '🎲' };
-const RICERCA_GLOBALE_LABEL = { anime: 'Anime', manga: 'Manga', libri: 'Libri', cinema: 'Cinema', serietv: 'Serie TV', giochi: 'Giochi da Tavolo' };
+const RICERCA_GLOBALE_LABEL = { anime: 'Anime', manga: 'Manga', libri: 'Libri', cinema: 'Film', serietv: 'Serie TV', giochi: 'Giochi da Tavolo' };
 
 // Toglie gli accenti e uniforma il case, così "citta" trova "Città" e viceversa.
 function normalizzaTestoRicerca(str) {

@@ -37,6 +37,10 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 - **Finestre sempre dall'alto** (Richiesta 91): ogni finestra si apre in cima. Per le
   `.modal-overlay` ci pensa l'osservatore in `js/state-ui.js`; una finestra fatta in altro modo
   deve chiamare `finestraInCima_(overlay)` all'apertura.
+- **La sezione dei film si chiama "Catalogo Film"**, "Film" nella barra e nelle etichette (Richiesta 95).
+  "Al cinema"/"in sala" si scrive solo per la sala, mai per la sezione. I nomi interni restano
+  `cinema`. I titoli nel log della Home aprono la scheda: un tipo nuovo del log va aggiunto a
+  `LOG_TIPO_SCHEDA_` (`js/main.js`).
 - **⬇️ Esporta di sezione** (Richiesta 79, `js/esporta-vista.js`): pulsante nella barra filtri di
   ogni lista; scarica PDF, Excel o TXT delle righe mostrate. Ogni `render*` di lista scrive
   `listeEsportabili_.<sezione> = filtered` dopo aver filtrato e ordinato; le colonne stanno in

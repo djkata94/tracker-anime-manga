@@ -1242,6 +1242,13 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.3.6', titolo: 'Catalogo Film e scheda dell\'opera', data: '29/12/2026', punti: [
+                'La sezione dei film ora si chiama Catalogo Film (nella barra: Film), perché raccoglie sia la sala sia lo streaming.',
+                'I contatori dei film dicono il totale da vedere e il totale dei visti, con sotto quanti in sala e quanti in streaming.',
+                'Nel registro attività della Home il titolo è cliccabile: apre la scheda dell\'opera, la stessa della ricerca.',
+                'Nella scheda dell\'opera ci sono anche le tue note, da aprire come la trama (solo se ne hai scritte).',
+                'Sempre nella scheda, il cestino ora ha la scritta Elimina.'
+            ] },
             { v: '1.3.5', titolo: 'Serie TV: episodi sempre giusti', data: '22/12/2026', punti: [
                 '🔄 Aggiorna tutte controlla anche le stagioni che hai già: se su TMDB il numero di episodi è cambiato te lo mostra (es. da 8 a 10) e decidi tu se applicarlo.',
                 'Le stagioni solo annunciate, ancora senza episodi, non vengono più proposte.'

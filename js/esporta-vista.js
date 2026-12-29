@@ -132,7 +132,7 @@ const ESPORTA_SEZIONI_ = {
         ]
     },
     cinema: {
-        nome: 'Film al Cinema', unita: 'film', colore: [255, 159, 196], verticale: false,
+        nome: 'Catalogo Film', unita: 'film', colore: [255, 159, 196], verticale: false,
         generi: function() { return selectedGenresCinema; },
         colonne: [
             { t: 'Titolo', v: function(i) { return i.titolo; }, largo: true },

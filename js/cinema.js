@@ -373,9 +373,14 @@ function formattaDataCinemaISO_(valoreGrezzo) {
 
             // Contatori del banner in alto: sempre indipendenti dallo switch
             // (danno il quadro completo a colpo d'occhio)
-            document.getElementById('statCinemaDaVedere').innerText = daVedereCinema.length;
-            document.getElementById('statCinemaStreaming').innerText = daVedereStreaming.length;
+            // Richiesta 95: totale grande e sotto quanti in sala e quanti in streaming
+            const dettaglioContatore = function(sala, streaming) {
+                return '<span>🎬 ' + sala + ' in sala</span><span>📺 ' + streaming + ' in streaming</span>';
+            };
+            document.getElementById('statCinemaDaVedere').innerText = daVedereCinema.length + daVedereStreaming.length;
+            document.getElementById('statCinemaDaVedereDettaglio').innerHTML = dettaglioContatore(daVedereCinema.length, daVedereStreaming.length);
             document.getElementById('statCinemaVisti').innerText = vistiSala.length + vistiStreaming.length;
+            document.getElementById('statCinemaVistiDettaglio').innerHTML = dettaglioContatore(vistiSala.length, vistiStreaming.length);
 
             // Richiesta 79: ⬇️ Esporta usa le righe mostrate, nell'ordine dei pannelli
             listeEsportabili_.cinema = daVedereCinema.concat(daVedereStreaming, vistiSala, vistiStreaming);
@@ -864,7 +869,7 @@ function formattaDataCinemaISO_(valoreGrezzo) {
             if (badgeCinemaGeneri) badgeCinemaGeneri.innerText = '0';
             impostaModalitaCinema_('cinema');
             impostaModalitaCinemaVisti_('cinema');
-            showToast('Filtri Cinema azzerati', 'success');
+            showToast('Filtri Film azzerati', 'success');
         }
 
         // Corregge la data di visione di un film già segnato come visto

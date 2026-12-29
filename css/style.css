@@ -3969,3 +3969,18 @@ html[data-tema] .the-space-scelta:disabled { opacity: 0.4; cursor: default; box-
 @media (prefers-reduced-motion: reduce) {
     html[data-tema] .the-space-scelta { transition: none; }
 }
+
+/* =====================================================================
+   Richiesta 95: dettaglio sala/streaming nei contatori dei film, titoli
+   cliccabili nel registro della Home, link nelle note della scheda
+   ===================================================================== */
+html[data-tema] .stat-dettaglio {
+    display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; font-weight: 600; color: var(--fg-tenue);
+}
+.stat-dettaglio > span { white-space: nowrap; }
+.log-titolo-apri { cursor: pointer; }
+.log-titolo-apri:hover { text-decoration: underline; text-underline-offset: 3px; }
+html[data-tema] .log-titolo-apri:focus-visible { outline: 3px solid var(--fg-arancio); outline-offset: 2px; border-radius: 4px; }
+html[data-tema] .scheda-opera-trama-testo a { color: var(--primary); font-weight: 700; overflow-wrap: anywhere; }
+html[data-tema] .scheda-opera-trama-testo { overflow-wrap: anywhere; }
+.scheda-opera-azioni-dx { margin-left: auto; } /* Modifica ed Elimina a destra anche quando vanno a capo */

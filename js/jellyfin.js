@@ -291,7 +291,7 @@ function opzioniCollegaJellyfin_(g) {
     html += '<optgroup label="' + (g.film ? 'Film di un anime' : 'Anime') + '">' +
         opere.anime.map(function(t) { return opt(g.film ? 'anime_film' : 'anime', t); }).join('') + '</optgroup>';
     html += g.film
-        ? '<optgroup label="Cinema">' + opere.cinema.map(function(t) { return opt('film', t); }).join('') + '</optgroup>'
+        ? '<optgroup label="Film">' + opere.cinema.map(function(t) { return opt('film', t); }).join('') + '</optgroup>'
         : '<optgroup label="Serie TV">' + opere.serie.map(function(t) { return opt('serie', t); }).join('') + '</optgroup>';
     return html;
 }

@@ -36,7 +36,7 @@
          cache 10 minuti, cambiando il valore il browser li riscarica subito.
          Non va toccato a mano: lo calcola tools/bump-version.js (qui e sugli
          script in fondo), lanciato in automatico prima di ogni commit. -->
-    <link rel="stylesheet" href="css/style.css?v=0e980654">
+    <link rel="stylesheet" href="css/style.css?v=674d853b">
 
 </head>
 <body>
@@ -59,7 +59,7 @@
                 <ol class="accesso-punti">
                     <li><span class="accesso-numero" aria-hidden="true">1</span><span><strong>Anime e serie TV</strong><span>Stagioni ed episodi, con il registro di ogni puntata vista.</span></span></li>
                     <li><span class="accesso-numero" aria-hidden="true">2</span><span><strong>Manga e libri</strong><span>Volumi letti, in corso e da leggere.</span></span></li>
-                    <li><span class="accesso-numero" aria-hidden="true">3</span><span><strong>Cinema e voti</strong><span>I film da vedere e il tuo voto a ogni opera.</span></span></li>
+                    <li><span class="accesso-numero" aria-hidden="true">3</span><span><strong>Film e voti</strong><span>I film da vedere e il tuo voto a ogni opera.</span></span></li>
                 </ol>
                 <p class="accesso-piede">Uso personale</p>
                 <div class="accesso-filigrana" aria-hidden="true">🎮</div>
@@ -112,7 +112,7 @@
             <button id="nav-serietv" class="btn btn-nav" onclick="switchView('serietv')"><span class="nav-ico">📡</span><span class="nav-nome">Serie TV</span></button>
             <button id="nav-manga" class="btn btn-nav" onclick="switchView('manga')"><span class="nav-ico">📚</span><span class="nav-nome">Manga</span></button>
             <button id="nav-libri" class="btn btn-nav" onclick="switchView('libri')"><span class="nav-ico">📗</span><span class="nav-nome">Libri</span></button>
-            <button id="nav-cinema" class="btn btn-nav" onclick="switchView('cinema')"><span class="nav-ico">🎬</span><span class="nav-nome">Cinema</span></button>
+            <button id="nav-cinema" class="btn btn-nav" onclick="switchView('cinema')"><span class="nav-ico">🎬</span><span class="nav-nome">Film</span></button>
             <!-- 🎲 Giochi da Tavolo: solo per Yuri (config-auth.js) -->
             <button id="nav-giochi" class="btn btn-nav" onclick="switchView('giochi')" style="display:none;"><span class="nav-ico">🎲</span><span class="nav-nome">Giochi da Tavolo</span></button>
         </div>
@@ -150,7 +150,7 @@
         <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap;">
             <div>
                 <h1 class="home-titolo" style="margin:0 0 6px 0; color:#fff; font-size: 28px; font-weight: 700;">Hub Centrale di Controllo</h1>
-                <p class="home-sottotitolo" style="color:var(--text-muted); margin:0; font-size: 15px;">Monitora la tua evoluzione culturale, gestisci le liste e tieni traccia dei film visti al cinema.</p>
+                <p class="home-sottotitolo" style="color:var(--text-muted); margin:0; font-size: 15px;">Monitora la tua evoluzione culturale, gestisci le liste e tieni traccia dei film visti in sala e in streaming.</p>
             </div>
 
             <!-- ============================================================
@@ -178,7 +178,7 @@
         <div class="global-search-wrap bento-ricerca" id="globalSearchWrap">
             <div class="global-search-box" id="globalSearchBox">
                 <span class="global-search-icon">🔍</span>
-                <input type="search" id="globalSearchInput" class="global-search-input" placeholder="Cerca un titolo tra anime, serie TV, manga, libri e cinema..." autocomplete="off">
+                <input type="search" id="globalSearchInput" class="global-search-input" placeholder="Cerca un titolo tra anime, serie TV, manga, libri e film..." autocomplete="off">
                 <span class="global-search-hint" id="globalSearchHint">esc</span>
             </div>
             <div class="global-search-results" id="globalSearchResults" style="display:none;"></div>
@@ -190,7 +190,7 @@
             <button class="btn btn-serietv cat-tile" onclick="switchView('serietv')"><span class="cat-ico">📡</span><span class="cat-nome">Catalogo Serie TV</span><span class="cat-num" id="catNumSerieTv"></span></button>
             <button class="btn btn-manga cat-tile" onclick="switchView('manga')"><span class="cat-ico">📚</span><span class="cat-nome">Archivio Manga / LN</span><span class="cat-num" id="catNumManga"></span></button>
             <button class="btn btn-libri cat-tile" onclick="switchView('libri')"><span class="cat-ico">📗</span><span class="cat-nome">Biblioteca Libri</span><span class="cat-num" id="catNumLibri"></span></button>
-            <button class="btn btn-cinema cat-tile" onclick="switchView('cinema')"><span class="cat-ico">🎬</span><span class="cat-nome">Film al Cinema</span><span class="cat-num" id="catNumCinema"></span></button>
+            <button class="btn btn-cinema cat-tile" onclick="switchView('cinema')"><span class="cat-ico">🎬</span><span class="cat-nome">Catalogo Film</span><span class="cat-num" id="catNumCinema"></span></button>
             <button id="catTileGiochi" class="btn btn-giochi cat-tile" onclick="switchView('giochi')" style="display:none;"><span class="cat-ico">🎲</span><span class="cat-nome">Giochi da Tavolo</span><span class="cat-num" id="catNumGiochi"></span></button>
         </div>
 
@@ -259,7 +259,7 @@
                             <option value="ANIME">📺 Anime</option>
                             <option value="MANGA">📚 Manga</option>
                             <option value="LIBRO">📗 Libro</option>
-                            <option value="CINEMA">🎬 Cinema</option>
+                            <option value="CINEMA">🎬 Film</option>
                             <option value="SERIE_TV">📡 Serie TV</option>
                         </select>
                         <select id="filterLogEvento" class="log-filter-select" title="Filtra per azione">
@@ -846,16 +846,14 @@
 
     <div id="cinemaView" class="view-container vista-vetro" style="display: none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
-            <h2 style="margin:0; font-size:24px; font-weight:700;">🎬 Film al Cinema</h2>
+            <h2 style="margin:0; font-size:24px; font-weight:700;">Catalogo Film</h2>
             <button id="btnNuovoCinema" class="btn btn-cinema">+ Nuovo Film</button>
         </div>
 
         <div class="stat-banner">
-            <div class="stat-block"><span class="stat-label">Da Vedere</span><span class="stat-value" id="statCinemaDaVedere">-</span></div>
+            <div class="stat-block"><span class="stat-label">Da Vedere</span><span class="stat-value" id="statCinemaDaVedere">-</span><span class="stat-dettaglio" id="statCinemaDaVedereDettaglio"></span></div>
             <div style="width:1px; background:var(--border-color);"></div>
-            <div class="stat-block"><span class="stat-label">In Streaming</span><span class="stat-value" id="statCinemaStreaming">-</span></div>
-            <div style="width:1px; background:var(--border-color);"></div>
-            <div class="stat-block"><span class="stat-label">Visti</span><span class="stat-value" id="statCinemaVisti">-</span></div>
+            <div class="stat-block"><span class="stat-label">Visti</span><span class="stat-value" id="statCinemaVisti">-</span><span class="stat-dettaglio" id="statCinemaVistiDettaglio"></span></div>
             <div style="width:1px; background:var(--border-color);"></div>
             <!-- 🎟️ The Space card (Richiesta 84): numero, biglietti rimasti, ricarica -->
             <button type="button" class="stat-block stat-block-carta" id="statCinemaCard" onclick="apriTheSpaceCard()" title="The Space card"><span class="stat-label">🎟️ The Space</span><span class="stat-value" id="statCinemaBiglietti">-</span></button>
@@ -1480,7 +1478,7 @@
     <div class="modal-overlay" id="modalOverlayCinema">
         <div class="modal">
             <div class="modal-header">
-                <h2>🎬 Nuovo Film al Cinema</h2>
+                <h2>🎬 Nuovo Film</h2>
                 <button class="close-modal" onclick="document.getElementById('modalOverlayCinema').classList.remove('active')">&times;</button>
             </div>
             <div id="cinemaModalBody"></div>
@@ -1561,17 +1559,17 @@
     <script src="js/anime-all.js?v=73230aaa"></script>
     <script src="js/serie-tv.js?v=3faa8fc3"></script>
     <script src="js/manga.js?v=9dfb30c3"></script>
-    <script src="js/libri-patch.js?v=5f58fe21"></script>
-    <script src="js/cinema.js?v=98fecab2"></script>
+    <script src="js/libri-patch.js?v=4e367048"></script>
+    <script src="js/cinema.js?v=7feef448"></script>
     <script src="js/the-space.js?v=12242db0"></script>
-    <script src="js/esporta-vista.js?v=fddcfe0d"></script>
+    <script src="js/esporta-vista.js?v=8c7dcfc2"></script>
     <script src="js/condividi.js?v=847b9473"></script>
-    <script src="js/scheda-opera.js?v=6b81f70a"></script>
+    <script src="js/scheda-opera.js?v=36f7a2cc"></script>
     <script src="js/giochi-tavolo.js?v=8b3bd028"></script>
-    <script src="js/main.js?v=a67b98e3"></script>
-    <script src="js/jellyfin.js?v=f3fa0d1f"></script>
+    <script src="js/main.js?v=bb77acb7"></script>
+    <script src="js/jellyfin.js?v=328d31e1"></script>
     <script src="js/impostazioni.js?v=fc4459d0"></script>
-    <script src="js/config-auth.js?v=0c6415b1"></script>
+    <script src="js/config-auth.js?v=b3e05bbb"></script>
 
     <script>
     // PWA: registra il service worker (installabilità + cache immagini/librerie).

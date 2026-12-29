@@ -14,11 +14,11 @@ const SCHEDA_TIPI_ = {
     serietv: { nome: 'Serie TV', icona: '📡' },
     manga: { nome: 'Manga', icona: '📚' },
     libri: { nome: 'Libri', icona: '📗' },
-    cinema: { nome: 'Cinema', icona: '🎬' },
+    cinema: { nome: 'Film', icona: '🎬' },
     giochi: { nome: 'Giochi da Tavolo', icona: '🎲' } // Richiesta 87: "titolo" della scheda = id del gioco
 };
 
-let schedaOpera_ = null; // { tipo, titolo, tramaAperta, trama } della scheda aperta
+let schedaOpera_ = null; // { tipo, titolo, tramaAperta, trama, noteAperte } della scheda aperta
 
 // Dati freschi della sezione: la Home non sempre li ha già caricati
 async function caricaListaScheda_(tipo) {
@@ -61,7 +61,8 @@ function overlayScheda_() {
 
 async function apriSchedaOpera(tipo, titolo) {
     if (!SCHEDA_TIPI_[tipo]) return;
-    schedaOpera_ = { tipo: tipo, titolo: titolo, tramaAperta: false, trama: null };
+    schedaOpera_ = { tipo: tipo, titolo: titolo, tramaAperta: false, trama: null, noteAperte: false };
+    const richiesta = schedaOpera_;
     const box = overlayScheda_();
     box.innerHTML = '<div class="modal scheda-opera scheda-' + tipo + '"><p class="scheda-opera-attesa">Carico la scheda…</p></div>';
     box.classList.add('active');
@@ -71,6 +72,13 @@ async function apriSchedaOpera(tipo, titolo) {
         console.error('Scheda dell\'opera: dati non caricati', err);
         box.innerHTML = '<div class="modal scheda-opera scheda-' + tipo + '"><p class="scheda-opera-attesa">Non riesco a caricare la scheda. Controlla la connessione e riprova.</p>' +
             '<div class="scheda-opera-azioni"><span></span><button type="button" class="btn btn-nav" onclick="chiudiSchedaOpera()">Chiudi</button></div></div>';
+        return;
+    }
+    if (schedaOpera_ !== richiesta) return; // chiusa o cambiata durante il caricamento
+    if (!operaScheda_(tipo, titolo)) {
+        // dal log (Richiesta 95): opera eliminata o rinominata dopo quella voce
+        chiudiSchedaOpera();
+        showToast('"' + titolo + '" non è più nel tracker con questo titolo.', 'error');
         return;
     }
     renderSchedaOpera_();
@@ -132,7 +140,7 @@ function datiSchedaOpera_(tipo, o) {
     const condividi = bottoneScheda_('condividi', '📤 Condividi', 'Condividi la scheda');
     const simili = bottoneScheda_('simili', '💡 Simili', 'Potrebbero piacerti anche');
     const modifica = bottoneScheda_('modifica', '✏️ Modifica', 'Modifica l\'opera');
-    const elimina = bottoneScheda_('elimina', '🗑️', 'Elimina', { classe: 'pericolo' });
+    const elimina = bottoneScheda_('elimina', '🗑️ Elimina', 'Elimina l\'opera', { classe: 'pericolo' });
 
     if (tipo === 'anime') {
         const st = parseInt(o.stagioniTotali) || 0, sv = parseInt(o.stagioniViste) || 0;
@@ -186,7 +194,7 @@ function datiSchedaOpera_(tipo, o) {
             : bottoneScheda_('visto', '✅ Segna come visto', 'Segna come visto', { classe: 'principale' }) +
               (o.streaming ? '' : bottoneScheda_('streaming', '📺 Passa a streaming', 'Sposta tra i film da vedere in streaming'));
         d.sx = simili + condividi;
-        d.dx = bottoneScheda_('elimina', '🗑️', visto ? 'Non puoi eliminare un film già visto' : 'Elimina film', { classe: 'pericolo', disabilitato: visto });
+        d.dx = bottoneScheda_('elimina', '🗑️ Elimina', visto ? 'Non puoi eliminare un film già visto' : 'Elimina film', { classe: 'pericolo', disabilitato: visto });
     } else if (tipo === 'giochi') {
         const base = titoloBaseGioco_(o);
         const durata = intervalloTesto_(o.durMin, o.durMax);
@@ -197,6 +205,28 @@ function datiSchedaOpera_(tipo, o) {
         d.dx = modifica + elimina;
     }
     return d;
+}
+
+// Note personali (Richiesta 95): testo pulito con i soli link http, pronto per
+// la scheda. '' se l'opera non ha note (film e giochi non hanno il campo).
+function noteScheda_(note) {
+    if (!note) return '';
+    const doc = new DOMParser().parseFromString(String(note), 'text/html');
+    doc.querySelectorAll('br').forEach(function(br) { br.replaceWith('\n'); });
+    const link = function(url, testo) { return '<a href="' + esc_(url) + '" target="_blank" rel="noopener noreferrer">' + esc_(testo) + '</a>'; };
+    const pezzi = [];
+    (function visita(nodo) {
+        nodo.childNodes.forEach(function(n) {
+            if (n.nodeType === 3) {
+                n.nodeValue.split(/(https?:\/\/[^\s]+)/i).forEach(function(p, i) { pezzi.push(i % 2 ? link(p, p) : esc_(p)); });
+            } else if (n.nodeName === 'A' && /^https?:\/\//i.test(n.getAttribute('href') || '')) {
+                pezzi.push(link(n.getAttribute('href'), n.textContent));
+            } else if (n.nodeType === 1 && n.nodeName !== 'SCRIPT' && n.nodeName !== 'STYLE') {
+                visita(n);
+            }
+        });
+    })(doc.body);
+    return pezzi.join('').trim();
 }
 
 function renderSchedaOpera_() {
@@ -216,6 +246,7 @@ function renderSchedaOpera_() {
     const copertina = immagine
         ? '<button type="button" class="scheda-opera-figurina" data-azione="copertina" title="Ingrandisci la copertina"><img src="' + esc_(immagine) + '" alt="Copertina di ' + esc_(o.titolo) + '"></button>'
         : '<div class="scheda-opera-figurina scheda-opera-senza" aria-hidden="true">' + conf.icona + '</div>';
+    const noteHtml = noteScheda_(o.note);
     const tramaTesto = schedaOpera_.trama === null ? 'Carico la trama…' : (schedaOpera_.trama || 'Nessuna trama salvata per quest\'opera.');
 
     box.innerHTML =
@@ -233,13 +264,17 @@ function renderSchedaOpera_() {
                 '</div>' +
             '</div>' +
             (tipo === 'giochi' ? '' : // i giochi non hanno trama
-            '<details class="scheda-opera-trama"' + (schedaOpera_.tramaAperta ? ' open' : '') + '><summary>Trama</summary>' +
+            '<details class="scheda-opera-trama" data-blocco="trama"' + (schedaOpera_.tramaAperta ? ' open' : '') + '><summary>Trama</summary>' +
                 '<div class="scheda-opera-trama-testo">' + esc_(tramaTesto) + '</div></details>') +
+            (noteHtml ? '<details class="scheda-opera-trama" data-blocco="note"' + (schedaOpera_.noteAperte ? ' open' : '') + '><summary>Note</summary>' +
+                '<div class="scheda-opera-trama-testo">' + noteHtml + '</div></details>' : '') +
             '<div class="scheda-opera-azioni"><div class="scheda-opera-azioni-sx">' + d.sx + '</div><div class="scheda-opera-azioni-dx">' + d.dx + '</div></div>' +
         '</div>';
 
     box.querySelector('.close-modal').onclick = chiudiSchedaOpera;
-    const trama = box.querySelector('.scheda-opera-trama');
+    const note = box.querySelector('[data-blocco="note"]');
+    if (note) note.addEventListener('toggle', function() { if (schedaOpera_) schedaOpera_.noteAperte = note.open; });
+    const trama = box.querySelector('[data-blocco="trama"]');
     if (trama) trama.addEventListener('toggle', function() {
         if (!schedaOpera_) return;
         schedaOpera_.tramaAperta = trama.open;
@@ -268,7 +303,7 @@ async function caricaTramaScheda_() {
     }
     if (schedaOpera_ !== s) return; // scheda chiusa o cambiata nel frattempo
     s.trama = testo;
-    const box = document.querySelector('#schedaOperaOverlay .scheda-opera-trama-testo');
+    const box = document.querySelector('#schedaOperaOverlay [data-blocco="trama"] .scheda-opera-trama-testo');
     if (box) box.textContent = testo || 'Nessuna trama salvata per quest\'opera.';
 }
 
