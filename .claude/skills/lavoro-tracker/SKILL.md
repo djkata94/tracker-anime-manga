@@ -22,6 +22,9 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   (lista e scheda dell'opera) e il ✅ di "Prossimi al Cinema" in Home: un punto nuovo va
   collegato allo stesso modo. Ricarica solo +5 e +10 (scaglioni della carta). Il numero della
   carta è un dato personale: mai nelle schede condivise né nell'esportazione di sezione.
+- **Un titolo = una sola riga** in ogni lista (i film dalla Richiesta 99): le azioni lavorano per
+  titolo, due righe uguali verrebbero modificate o eliminate insieme. Una tabella nuova vuole il
+  vincolo unico (titolo, user_id) e un avviso chiaro al salvataggio.
 - **Scheda dell'opera** (Richiesta 83, `js/scheda-opera.js`): si apre dalla ricerca della Home.
   Ogni pulsante chiama la funzione del pulsante della lista (`azioneSchedaOpera_`); le `render*`
   delle liste chiamano `aggiornaSchedaOpera_('<sezione>')` per ridisegnarla. **Un'azione nuova

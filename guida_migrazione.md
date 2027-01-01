@@ -2504,3 +2504,9 @@ Segnalazione dell'owner del 01/01/2027: non si potevano esportare solo i film da
 - `js/esporta-vista.js`: campo facoltativo `scelte` in `ESPORTA_SEZIONI_` (oggi solo `cinema`). Conteggio e pulsanti si aggiornano a ogni scelta; la scelta finisce tra i filtri scritti nel file e nel nome del file (`nerd-tracker_cinema_da-vedere_streaming_...`). Si somma ai filtri della pagina.
 - `css/style.css`: classi `.esporta-scelt*` ed `.esporta-voce`.
 - **Prove** in locale con dati finti: le nove combinazioni, TXT, Excel e PDF, scelta vuota, filtro della pagina attivo, riapertura su Tutti, altre cinque sezioni invariate. PC 1280 chiaro e scuro, telefono 375 scuro e larghezza 340.
+
+## Richiesta 99 — Niente film doppi (patch v1.3.8)
+Segnalazione dell'owner del 01/01/2027: nell'export di Yuri c'erano due "Obsession". **Causa**: `cinema` era l'unica lista senza controllo (anime, manga, libri e serie TV hanno il titolo unico per utente, i giochi l'id BGG). In più le azioni sui film lavorano per titolo: eliminandone uno, Yuri li aveva persi tutti e due.
+- `js/cinema.js`: prima di salvare, `trovaFilmDoppione_` confronta con la lista fresca per ID TMDB e per titolo (senza maiuscole, accenti e punteggiatura). Film già presente: avviso con il punto in cui si trova. Film diverso con lo stesso titolo (ID diversi o anni lontani più di 1): propone "Titolo (anno)". Un secondo clic durante il salvataggio non fa niente.
+- Database: migrazione `cinema_titolo_unico_per_utente`, vincolo `cinema_titolo_user_key` su (titolo, user_id). Nessun doppione presente al momento dell'applicazione. Advisor di sicurezza senza novità.
+- **Prove** in locale con il database in memoria: 16 casi (stesso film in streaming, maiuscole, accenti, stesso ID con altro titolo, remake accettato e rifiutato, righe senza ID o anno, titoli giapponesi, doppio clic, errori di rete e del database). Vincolo provato nel database con una transazione annullata.

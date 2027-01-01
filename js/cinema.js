@@ -1168,9 +1168,71 @@ function formattaDataCinemaISO_(valoreGrezzo) {
             salvaNuovoCinema_({ titolo: titolo, dataUscita: '', immagine: '', streaming: isStreamingCinemaSelezionato_() });
         };
 
-        function salvaNuovoCinema_(dati) {
+        // Richiesta 99: niente film doppi. Nel sito un film si riconosce dal titolo
+        // (eliminare, segnare visto...), quindi due titoli uguali si confondono.
+        function chiaveTitoloFilm_(titolo) {
+            return String(titolo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+        }
+
+        function annoFilm_(dataUscita) {
+            return parseInt(String(formattaDataCinemaISO_(dataUscita || '') || '').slice(0, 4)) || 0;
+        }
+
+        // null = si può salvare; { film } = c'è già; { film, nuovoTitolo } = è un
+        // altro film con lo stesso titolo (es. un remake), da salvare con l'anno
+        function trovaFilmDoppione_(lista, dati) {
+            const film = (lista || []).filter(Boolean);
+            const perId = dati.tmdbId ? film.find(function(f) { return String(f.tmdbId || '') === String(dati.tmdbId); }) : null;
+            if (perId) return { film: perId, stesso: true };
+            const chiave = chiaveTitoloFilm_(dati.titolo) || String(dati.titolo).trim();
+            const uguale = function(f) { return (chiaveTitoloFilm_(f.titolo) || String(f.titolo).trim()) === chiave; };
+            const perTitolo = film.find(uguale);
+            if (!perTitolo) return null;
+            const anno = annoFilm_(dati.dataUscita), annoLista = annoFilm_(perTitolo.dataUscita);
+            const diverso = (dati.tmdbId && perTitolo.tmdbId) || (anno && annoLista && Math.abs(anno - annoLista) > 1);
+            if (!diverso || !anno) return { film: perTitolo };
+            const nuovoTitolo = dati.titolo + ' (' + anno + ')';
+            const occupato = trovaFilmDoppione_(film, { titolo: nuovoTitolo });
+            return occupato ? occupato : { film: perTitolo, nuovoTitolo: nuovoTitolo };
+        }
+
+        function avvisoFilmDoppio_(film, versoStreaming, stesso) {
+            const visto = film.visione === 'Sì';
+            const dove = visto
+                ? 'tra i film visti ' + (film.streaming ? 'in streaming' : 'in sala')
+                : 'tra i film da vedere ' + (film.streaming ? 'in streaming' : 'in sala');
+            let testo = '"' + film.titolo + '" c\'è già: è ' + dove + '. Non l\'ho aggiunto di nuovo.';
+            if (!visto && !film.streaming && versoStreaming) testo += '\n\nPer spostarlo in streaming usa il pulsante 📺 nella lista.';
+            // stesso ID TMDB: è di sicuro lo stesso film
+            return stesso ? testo : testo + '\n\nSe è un altro film con lo stesso titolo, aggiungi l\'anno nel titolo e salva di nuovo.';
+        }
+
+        let salvataggioCinemaInCorso_ = false;
+
+        async function salvaNuovoCinema_(dati) {
+            if (salvataggioCinemaInCorso_) return;
+            salvataggioCinemaInCorso_ = true;
+            try {
+                // lista fresca: da 💡 o da una scheda condivisa può non essere ancora caricata
+                const doppione = trovaFilmDoppione_(await getCinemaDataSB_(), dati);
+                if (doppione && !doppione.nuovoTitolo) { alert(avvisoFilmDoppio_(doppione.film, dati.streaming, doppione.stesso)); return; }
+                if (doppione) {
+                    if (!confirm('Hai già un altro film che si chiama "' + doppione.film.titolo + '".\n\nSalvo questo come "' + doppione.nuovoTitolo + '"?')) return;
+                    dati = Object.assign({}, dati, { titolo: doppione.nuovoTitolo });
+                }
+                await salvaFilmControllato_(dati);
+            } catch (err) {
+                console.error('Errore controllo doppioni Cinema: ', err);
+                alert('❌ Errore durante il salvataggio del film.');
+            } finally {
+                salvataggioCinemaInCorso_ = false;
+            }
+        }
+
+        function salvaFilmControllato_(dati) {
             const eraStreaming = !!dati.streaming;
-            addCinemaSB_(dati)
+            return addCinemaSB_(dati)
                 .then(function(data) {
                     cinemaList = data || [];
                     setTimeout(aggiornaPiattaformeCinema_, 500); // Richiesta 66: piattaforme del film nuovo
@@ -1187,7 +1249,8 @@ function formattaDataCinemaISO_(valoreGrezzo) {
                 })
                 .catch(function(err) {
                     console.error('Errore salvataggio Cinema: ', err);
-                    alert('❌ Errore durante il salvataggio del film.');
+                    // 23505: il database ha già questo titolo (es. salvato da un altro dispositivo)
+                    alert(err && err.code === '23505' ? '"' + dati.titolo + '" c\'è già nella tua lista. Non l\'ho aggiunto di nuovo.' : '❌ Errore durante il salvataggio del film.');
                 });
         }
 

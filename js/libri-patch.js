@@ -1242,6 +1242,10 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.3.8', titolo: 'Niente film doppi', data: '01/01/2027', punti: [
+                'Se aggiungi un film che hai già, il sito te lo dice e ti indica dove si trova (da vedere o visti, sala o streaming) invece di salvarlo due volte.',
+                'Due film diversi con lo stesso titolo, come un remake, si possono tenere entrambi: il secondo prende l\'anno nel nome.'
+            ] },
             { v: '1.3.7', titolo: 'Esporta i film che vuoi', data: '01/01/2027', punti: [
                 'Nel Catalogo Film, ⬇️ Esporta ti fa scegliere lo stato (tutti, da vedere, visti) e dove (tutti, sala, streaming): per esempio solo quelli da vedere in streaming.',
                 'La scelta è scritta anche dentro il file e nel suo nome.'
