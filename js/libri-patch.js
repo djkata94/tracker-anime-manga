@@ -1242,6 +1242,10 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.3.9', titolo: 'Ancora in sala?', data: '01/01/2027', punti: [
+                'Aprendo il Catalogo Film, se un film da vedere in sala è uscito da almeno 30 giorni, o è già su una piattaforma, il sito ti chiede se spostarlo tra quelli da vedere in streaming.',
+                'Se scegli "Lascia in sala" te lo richiede dopo altri 30 giorni.'
+            ] },
             { v: '1.3.8', titolo: 'Niente film doppi', data: '01/01/2027', punti: [
                 'Se aggiungi un film che hai già, il sito te lo dice e ti indica dove si trova (da vedere o visti, sala o streaming) invece di salvarlo due volte.',
                 'Due film diversi con lo stesso titolo, come un remake, si possono tenere entrambi: il secondo prende l\'anno nel nome.'

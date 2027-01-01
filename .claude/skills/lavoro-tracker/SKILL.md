@@ -22,6 +22,9 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
   (lista e scheda dell'opera) e il ✅ di "Prossimi al Cinema" in Home: un punto nuovo va
   collegato allo stesso modo. Ricarica solo +5 e +10 (scaglioni della carta). Il numero della
   carta è un dato personale: mai nelle schede condivise né nell'esportazione di sezione.
+- **Film non più in sala** (Richiesta 100, `chiediFilmScaduti_` in `js/cinema.js`): dopo 30 giorni
+  dall'uscita o se già su una piattaforma si propone lo streaming; l'owner vuole che il sito
+  **chieda prima**, mai spostamenti da solo. Non esiste una fonte gratuita della programmazione.
 - **Un titolo = una sola riga** in ogni lista (i film dalla Richiesta 99): le azioni lavorano per
   titolo, due righe uguali verrebbero modificate o eliminate insieme. Una tabella nuova vuole il
   vincolo unico (titolo, user_id) e un avviso chiaro al salvataggio.

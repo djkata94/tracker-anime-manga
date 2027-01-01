@@ -31,15 +31,21 @@ function formattaDataCinemaISO_(valoreGrezzo) {
                     tmdbId: c.tmdb_id || null,
                     piattaforme: Array.isArray(c.piattaforme) ? c.piattaforme : [], piattaformeAgg: c.piattaforme_agg || null,
                     // Richiesta 84: biglietti della The Space card usati per questo film (0-3)
-                    bigliettiCard: parseInt(c.biglietti_card) || 0
+                    bigliettiCard: parseInt(c.biglietti_card) || 0,
+                    // Richiesta 100: "Lascia in sala" rimanda la domanda a questa data
+                    salaChiediDal: c.sala_chiedi_dal || ''
                 };
             });
         }
 
         async function addCinemaSB_(dati) {
             const isStreaming = !!dati.streaming;
+            const uscitaISO = formattaDataCinemaISO_(dati.dataUscita || '') || null;
+            // Richiesta 100: messo in sala un film già vecchio (es. torna al cinema): il mese parte da oggi
+            const oggi = oggiLocaleISO_();
+            const giaVecchio = !isStreaming && uscitaISO && piuGiorniISO_(uscitaISO, GIORNI_IN_SALA_) <= oggi;
             const { error } = await supabaseClient.from('cinema').insert([{
-                titolo: dati.titolo || '', data_uscita: formattaDataCinemaISO_(dati.dataUscita || '') || null,
+                titolo: dati.titolo || '', data_uscita: uscitaISO, sala_chiedi_dal: giaVecchio ? piuGiorniISO_(oggi, GIORNI_IN_SALA_) : null,
                 data_visione: null, visione: false, immagine: dati.immagine || '', streaming: isStreaming,
                 trama: dati.trama || '', generi: dati.generi || '',
                 tmdb_id: dati.tmdbId || null // Richiesta 66
@@ -127,7 +133,11 @@ function formattaDataCinemaISO_(valoreGrezzo) {
                 document.getElementById('loadingCinema').style.display = 'none';
                 document.getElementById('cinemaContent').style.display = 'block';
                 renderListCinema();
-                aggiornaPiattaformeCinema_(); // Richiesta 66: in background
+                // Richiesta 66: piattaforme in background; poi (Richiesta 100) i film
+                // non più in sala, a fine animazione di cambio sezione
+                aggiornaPiattaformeCinema_()
+                    .catch(function(err) { console.warn('Piattaforme film non aggiornate:', err); })
+                    .then(function() { setTimeout(chiediFilmScaduti_, 1200); });
                 // Richiesta 84: riquadro The Space card nel banner
                 caricaCartaTheSpace_().catch(function(err) { console.warn('The Space card non letta:', err); });
             }).catch(function(err) {
@@ -1319,6 +1329,112 @@ function formattaDataCinemaISO_(valoreGrezzo) {
             } finally {
                 aggiornamentoPiattaformeCinemaInCorso_ = false;
             }
+        }
+
+        // ==================================================================
+        // 🎬→📺 FILM NON PIÙ IN SALA (Richiesta 100)
+        // Aprendo il Catalogo Film, se un film "da vedere in sala" è uscito da
+        // almeno 30 giorni o risulta già su una piattaforma, si chiede se
+        // spostarlo tra quelli in streaming. "Lascia in sala" richiede dopo altri
+        // 30 giorni; chiudendo senza scegliere, alla prossima apertura del sito.
+        // ==================================================================
+        const GIORNI_IN_SALA_ = 30;
+        const filmChiesti_ = new Set(); // già mostrati da quando la pagina è aperta
+
+        function oggiLocaleISO_() {
+            const d = new Date(), due = function(n) { return String(n).padStart(2, '0'); };
+            return d.getFullYear() + '-' + due(d.getMonth() + 1) + '-' + due(d.getDate());
+        }
+
+        function piuGiorniISO_(iso, giorni) {
+            const d = new Date(String(iso).slice(0, 10) + 'T00:00:00Z');
+            d.setUTCDate(d.getUTCDate() + giorni);
+            return d.toISOString().slice(0, 10);
+        }
+
+        // Perché proporre lo spostamento; '' = il film resta dov'è
+        function motivoFilmScaduto_(f, oggi) {
+            if (!f || f.visione === 'Sì' || f.streaming) return '';
+            const uscita = String(f.dataUscita || '').slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(uscita) || uscita > oggi) return '';
+            if (f.salaChiediDal && f.salaChiediDal > oggi) return '';
+            const piattaforme = nomiPiattaforme_(f.piattaforme);
+            if (piattaforme) return 'È già su ' + piattaforme;
+            const giorni = Math.round((Date.parse(oggi) - Date.parse(uscita)) / 86400000);
+            return giorni >= GIORNI_IN_SALA_ ? 'Uscito da ' + giorni + ' giorni' : '';
+        }
+
+        function chiediFilmScaduti_() {
+            const vista = document.getElementById('cinemaView');
+            if (!vista || vista.style.display === 'none') return;
+            if (document.querySelector('.modal-overlay.active')) return; // un'altra finestra è aperta: alla prossima
+            const oggi = oggiLocaleISO_();
+            const film = (cinemaList || []).filter(function(f) { return motivoFilmScaduto_(f, oggi) && !filmChiesti_.has(f.titolo); });
+            if (film.length === 0) return;
+            film.forEach(function(f) { filmChiesti_.add(f.titolo); });
+
+            const box = overlayTheSpace_('filmScadutiOverlay');
+            const chiudi = function() { box.classList.remove('active'); box.onclick = null; box.onkeydown = null; };
+            box.innerHTML =
+                '<div class="modal the-space-modale" role="dialog" aria-modal="true" aria-labelledby="filmScadutiTitolo">' +
+                    '<div class="modal-header"><h2 id="filmScadutiTitolo">🎬 Ancora in sala?</h2><button type="button" class="close-modal" aria-label="Chiudi">&times;</button></div>' +
+                    '<p class="the-space-domanda">' + (film.length === 1 ? 'Questo film potrebbe non essere più al cinema. Lo sposto' : 'Questi film potrebbero non essere più al cinema. Li sposto') + ' tra quelli da vedere in streaming?</p>' +
+                    '<div class="film-scaduti">' + film.map(function(f, i) {
+                        return '<div class="film-scaduto" data-i="' + i + '"><strong>' + escapeHtmlLog(f.titolo) + '</strong><span>' + escapeHtmlLog(motivoFilmScaduto_(f, oggi)) + '</span>' +
+                            '<div class="film-scaduto-azioni"><button type="button" class="the-space-btn principale" data-fai="sposta">📺 In streaming</button>' +
+                            '<button type="button" class="the-space-btn" data-fai="lascia">Lascia in sala</button></div></div>';
+                    }).join('') + '</div>' +
+                    '<p class="the-space-nota">Se lo lasci in sala te lo richiedo tra ' + GIORNI_IN_SALA_ + ' giorni.</p>' +
+                    (film.length > 1 ? '<div class="the-space-azioni"><span></span><button type="button" class="the-space-btn" data-fai="tutti">📺 Sposta tutti</button></div>' : '') +
+                    '<div class="the-space-stato" aria-live="polite"></div>' +
+                '</div>';
+
+            const righe = function() { return Array.from(box.querySelectorAll('.film-scaduto')); };
+            const lavora = async function(scelte, fai) {
+                const bottoni = box.querySelectorAll('[data-fai]');
+                bottoni.forEach(function(b) { b.disabled = true; });
+                box.querySelector('.the-space-stato').textContent = '';
+                let fatti = 0;
+                try {
+                    for (const riga of scelte) {
+                        const f = film[riga.dataset.i];
+                        if (fai === 'sposta') {
+                            cinemaList = (await trasformaCinemaInStreamingSB_(f.titolo)) || [];
+                        } else {
+                            const dal = piuGiorniISO_(oggi, GIORNI_IN_SALA_);
+                            const { error } = await supabaseClient.from('cinema').update({ sala_chiedi_dal: dal }).eq('titolo', f.titolo);
+                            if (error) throw error;
+                            (cinemaList || []).forEach(function(x) { if (x && x.titolo === f.titolo) x.salaChiediDal = dal; });
+                        }
+                        riga.remove();
+                        fatti++;
+                    }
+                } catch (err) {
+                    console.error('Film non più in sala:', err);
+                    box.querySelector('.the-space-stato').textContent = 'Non riesco a salvare. Controlla la connessione e riprova.';
+                }
+                bottoni.forEach(function(b) { b.disabled = false; });
+                if (fatti > 0 && fai === 'sposta') {
+                    renderListCinema();
+                    showToast(fatti === 1 ? '📺 Film spostato tra lo streaming' : '📺 ' + fatti + ' film spostati tra lo streaming', 'success');
+                }
+                const restano = righe();
+                const tutti = box.querySelector('[data-fai="tutti"]');
+                if (tutti && restano.length < 2) tutti.parentElement.remove();
+                if (restano.length === 0) chiudi();
+                else restano[0].querySelector('button').focus();
+            };
+            box.querySelectorAll('[data-fai]').forEach(function(b) {
+                b.onclick = function() {
+                    if (b.dataset.fai === 'tutti') lavora(righe(), 'sposta');
+                    else lavora([b.closest('.film-scaduto')], b.dataset.fai);
+                };
+            });
+            box.querySelector('.close-modal').onclick = chiudi;
+            box.onclick = function(e) { if (e.target === box) chiudi(); };
+            box.onkeydown = function(e) { if (e.key === 'Escape') chiudi(); };
+            box.classList.add('active');
+            box.querySelector('.close-modal').focus();
         }
 
         // ==========================================

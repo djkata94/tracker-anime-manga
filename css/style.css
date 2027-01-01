@@ -4002,3 +4002,23 @@ html[data-tema] .stat-dettaglio {
 html[data-tema] .log-titolo-apri:focus-visible { outline: 3px solid var(--fg-arancio); outline-offset: 2px; border-radius: 4px; }
 html[data-tema] .scheda-opera-trama-testo a { color: var(--primary); font-weight: 700; overflow-wrap: anywhere; }
 html[data-tema] .scheda-opera-trama-testo { overflow-wrap: anywhere; }
+
+/* =====================================================================
+   🎬→📺 FILM NON PIÙ IN SALA (Richiesta 100, js/cinema.js)
+   Finestra con i film usciti da un mese o già su una piattaforma; usa la
+   cornice e i pulsanti della The Space card.
+   ===================================================================== */
+.film-scaduti { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+html[data-tema] .film-scaduto {
+    display: flex; flex-direction: column; gap: 2px; padding: 12px 14px;
+    background: var(--fg-pannello-2); border: 2px solid var(--fg-linea); border-radius: 14px;
+}
+html[data-tema] .film-scaduto > strong { font-size: 15px; color: var(--fg-testo); overflow-wrap: anywhere; }
+html[data-tema] .film-scaduto > span { font-size: 13px; color: var(--fg-tenue); }
+.film-scaduto-azioni { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; margin-top: 10px; }
+.film-scaduto-azioni .the-space-btn { min-height: 40px; }
+html[data-tema] #filmScadutiOverlay .the-space-btn:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 768px) {
+    html[data-tema] #filmScadutiOverlay .the-space-btn { min-height: 44px; }
+    html[data-tema] .film-scaduto-azioni .the-space-btn { padding: 8px 4px; font-size: 13px; white-space: nowrap; }
+}
