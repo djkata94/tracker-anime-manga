@@ -2497,3 +2497,10 @@ Richiesta dell'owner del 29/12/2026, dopo la verifica a mano dei 196 anime: rifa
 - `.claude/skills/stati-anime/`: `SKILL.md` con la leggenda, la forma delle note e la procedura; `strumenti/stati.js` legge da AniList opera originale, seguiti e annunci e stampa solo le novità rispetto all'ultimo controllo accettato. Non scrive nel database.
 - I dati (lista, collegamenti ad AniList, ultimo controllo) stanno in `.claude/stati-anime/`, fuori dal repository pubblico.
 - **Prove**: controllo vero su 193 anime in 54 secondi (gli altri 3 si guardano sul web); su una copia: manga finito, stagione annunciata, data cambiata, stato sbagliato, anime aggiunto e tolto, eccezione accettata e lasciata in sospeso, id inesistente, comandi errati.
+
+## Richiesta 98 — Esporta dei film: scelta di stato e dove (patch v1.3.7)
+Segnalazione dell'owner del 01/01/2027: non si potevano esportare solo i film da vedere in streaming. **Causa**: `listeEsportabili_.cinema` unisce i quattro elenchi (da vedere e visti, sala e streaming) e i pulsanti Sala/Streaming della pagina cambiano solo quello che si vede.
+- Scelta dell'owner su anteprima: due gruppi di pulsanti nella finestra Esporta, **Stato** (Tutti, Da vedere, Visti) e **Dove** (Tutti, Sala, Streaming). Scartati: quattro gruppi da spuntare, seguire la pagina. Si apre sempre su Tutti, come prima.
+- `js/esporta-vista.js`: campo facoltativo `scelte` in `ESPORTA_SEZIONI_` (oggi solo `cinema`). Conteggio e pulsanti si aggiornano a ogni scelta; la scelta finisce tra i filtri scritti nel file e nel nome del file (`nerd-tracker_cinema_da-vedere_streaming_...`). Si somma ai filtri della pagina.
+- `css/style.css`: classi `.esporta-scelt*` ed `.esporta-voce`.
+- **Prove** in locale con dati finti: le nove combinazioni, TXT, Excel e PDF, scelta vuota, filtro della pagina attivo, riapertura su Tutti, altre cinque sezioni invariate. PC 1280 chiaro e scuro, telefono 375 scuro e larghezza 340.

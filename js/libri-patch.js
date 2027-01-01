@@ -1242,6 +1242,10 @@ function statoBadgeLibro_(stato) {
         //   Nuove voci: aggiungere in CIMA all'array.
         // ==========================================
         const PATCH_NOTES = [
+            { v: '1.3.7', titolo: 'Esporta i film che vuoi', data: '01/01/2027', punti: [
+                'Nel Catalogo Film, ⬇️ Esporta ti fa scegliere lo stato (tutti, da vedere, visti) e dove (tutti, sala, streaming): per esempio solo quelli da vedere in streaming.',
+                'La scelta è scritta anche dentro il file e nel suo nome.'
+            ] },
             { v: '1.3.6', titolo: 'Catalogo Film e scheda dell\'opera', data: '29/12/2026', punti: [
                 'La sezione dei film ora si chiama Catalogo Film (nella barra: Film), perché raccoglie sia la sala sia lo streaming.',
                 'I contatori dei film dicono il totale da vedere e il totale dei visti, con sotto quanti in sala e quanti in streaming.',

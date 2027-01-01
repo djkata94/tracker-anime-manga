@@ -134,6 +134,17 @@ const ESPORTA_SEZIONI_ = {
     cinema: {
         nome: 'Catalogo Film', unita: 'film', colore: [255, 159, 196], verticale: false,
         generi: function() { return selectedGenresCinema; },
+        // Richiesta 98: la lista dei film ha quattro elenchi, qui si sceglie quali esportare
+        scelte: [
+            { nome: 'Stato', voci: [
+                { t: 'Da vedere', file: 'da-vedere', ok: function(i) { return i.visione !== 'Sì'; } },
+                { t: 'Visti', file: 'visti', ok: function(i) { return i.visione === 'Sì'; } }
+            ] },
+            { nome: 'Dove', voci: [
+                { t: 'Sala', ico: '🎬', file: 'sala', ok: function(i) { return !i.streaming; } },
+                { t: 'Streaming', ico: '📺', file: 'streaming', ok: function(i) { return !!i.streaming; } }
+            ] }
+        ],
         colonne: [
             { t: 'Titolo', v: function(i) { return i.titolo; }, largo: true },
             { t: 'Dove', v: function(i) { return i.streaming ? 'Streaming' : 'Sala'; } },
@@ -228,7 +239,9 @@ let esportaVistaInCorso_ = false;
 function apriEsportaVista(sez) {
     const conf = ESPORTA_SEZIONI_[sez];
     if (!conf) return;
-    const righe = (listeEsportabili_[sez] || []).filter(Boolean);
+    const tutte = (listeEsportabili_[sez] || []).filter(Boolean);
+    const scelte = conf.scelte || [];
+    const scelti = scelte.map(function() { return -1; }); // voce scelta per gruppo, -1 = Tutti
     const totale = totaleSezione_(sez);
     const filtri = filtriAttiviSezione_(sez);
     let box = document.getElementById('esportaVistaOverlay');
@@ -241,25 +254,57 @@ function apriEsportaVista(sez) {
     }
     const chip = filtri.length
         ? filtri.map(function(f) { return '<span class="esporta-chip">' + escapeHtmlLog(f) + '</span>'; }).join('')
-        : '<span class="esporta-chip esporta-chip-vuoto">Nessun filtro: lista completa</span>';
-    const vuota = righe.length === 0;
+        : '<span class="esporta-chip esporta-chip-vuoto">' + (scelte.length ? 'Nessuno' : 'Nessun filtro: lista completa') + '</span>';
+    const gruppiScelte = scelte.map(function(g, k) {
+        return '<div class="esporta-scelta" role="group" aria-label="' + escapeHtmlLog(g.nome) + '"><span class="esporta-scelta-nome">' + escapeHtmlLog(g.nome) + '</span><div class="esporta-voci">' +
+            [{ t: 'Tutti' }].concat(g.voci).map(function(v, n) {
+                return '<button type="button" class="esporta-voce" data-gruppo="' + k + '" data-voce="' + (n - 1) + '">' + (v.ico ? '<span aria-hidden="true">' + v.ico + '</span> ' : '') + escapeHtmlLog(v.t) + '</button>';
+            }).join('') + '</div></div>';
+    }).join('');
     box.innerHTML =
         '<div class="modal esporta-modale esporta-' + sez + '" role="dialog" aria-modal="true" aria-labelledby="esportaTitolo">' +
             '<div class="modal-header"><h2 id="esportaTitolo">⬇️ Esporta</h2><button class="close-modal" type="button" aria-label="Chiudi">&times;</button></div>' +
-            '<p class="esporta-conteggio"><strong>' + righe.length + ' di ' + totale + ' ' + escapeHtmlLog(conf.unita) + '</strong> · ' + escapeHtmlLog(conf.nome) + '</p>' +
+            '<p class="esporta-conteggio" aria-live="polite"><strong></strong> · ' + escapeHtmlLog(conf.nome) + '</p>' +
+            (gruppiScelte ? '<div class="esporta-scelte">' + gruppiScelte + '</div>' : '') +
             '<div class="esporta-filtri"><span class="esporta-filtri-titolo">Filtri applicati</span>' + chip + '</div>' +
-            (vuota ? '<p class="esporta-vuota">Con questi filtri non c\'è niente da esportare.</p>' : '') +
+            '<p class="esporta-vuota" hidden>Con queste scelte non c\'è niente da esportare.</p>' +
             '<div class="esporta-formati">' +
-                '<button type="button" class="esporta-formato" data-formato="pdf"' + (vuota ? ' disabled' : '') + '><span class="esporta-ico" aria-hidden="true">📄</span><span class="esporta-nome">PDF</span><span class="esporta-desc">Impaginato, con le copertine</span></button>' +
-                '<button type="button" class="esporta-formato" data-formato="xlsx"' + (vuota ? ' disabled' : '') + '><span class="esporta-ico" aria-hidden="true">📊</span><span class="esporta-nome">Excel</span><span class="esporta-desc">Tabella da ordinare e filtrare</span></button>' +
-                '<button type="button" class="esporta-formato" data-formato="txt"' + (vuota ? ' disabled' : '') + '><span class="esporta-ico" aria-hidden="true">📝</span><span class="esporta-nome">TXT</span><span class="esporta-desc">Elenco da incollare dove vuoi</span></button>' +
+                '<button type="button" class="esporta-formato" data-formato="pdf"><span class="esporta-ico" aria-hidden="true">📄</span><span class="esporta-nome">PDF</span><span class="esporta-desc">Impaginato, con le copertine</span></button>' +
+                '<button type="button" class="esporta-formato" data-formato="xlsx"><span class="esporta-ico" aria-hidden="true">📊</span><span class="esporta-nome">Excel</span><span class="esporta-desc">Tabella da ordinare e filtrare</span></button>' +
+                '<button type="button" class="esporta-formato" data-formato="txt"><span class="esporta-ico" aria-hidden="true">📝</span><span class="esporta-nome">TXT</span><span class="esporta-desc">Elenco da incollare dove vuoi</span></button>' +
             '</div>' +
             '<div class="esporta-stato" aria-live="polite"></div>' +
         '</div>';
     box.querySelector('.close-modal').onclick = function() { if (!esportaVistaInCorso_) box.classList.remove('active'); };
-    box.querySelectorAll('.esporta-formato').forEach(function(b) {
-        b.onclick = function() { eseguiEsportazione_(sez, b.dataset.formato, righe.slice(), totale, filtri, box); };
+    const vociScelte = function() { return scelte.map(function(g, k) { return g.voci[scelti[k]]; }).filter(Boolean); };
+    const righeScelte = function() {
+        const voci = vociScelte();
+        return tutte.filter(function(i) { return voci.every(function(v) { return v.ok(i); }); });
+    };
+    const aggiorna = function() {
+        const n = righeScelte().length;
+        box.querySelector('.esporta-conteggio strong').textContent = n + ' di ' + totale + ' ' + conf.unita;
+        box.querySelector('.esporta-vuota').hidden = n > 0;
+        box.querySelectorAll('.esporta-formato').forEach(function(b) { b.disabled = n === 0; });
+        box.querySelectorAll('.esporta-voce').forEach(function(b) {
+            b.setAttribute('aria-pressed', String(scelti[b.dataset.gruppo] === Number(b.dataset.voce)));
+        });
+    };
+    box.querySelectorAll('.esporta-voce').forEach(function(b) {
+        b.onclick = function() {
+            if (esportaVistaInCorso_) return;
+            scelti[b.dataset.gruppo] = Number(b.dataset.voce);
+            aggiorna();
+        };
     });
+    box.querySelectorAll('.esporta-formato').forEach(function(b) {
+        b.onclick = function() {
+            // le scelte finiscono nel file tra i filtri e nel nome del file
+            const descritte = scelte.map(function(g, k) { const v = g.voci[scelti[k]]; return v ? g.nome + ': ' + v.t : ''; }).filter(Boolean);
+            eseguiEsportazione_(sez, b.dataset.formato, righeScelte(), totale, descritte.concat(filtri), box, vociScelte().map(function(v) { return v.file; }));
+        };
+    });
+    aggiorna();
     box.classList.add('active');
     const primo = box.querySelector('.esporta-formato:not([disabled])') || box.querySelector('.close-modal');
     if (primo) primo.focus();
@@ -272,7 +317,7 @@ document.addEventListener('keydown', function(e) {
     if (box && box.classList.contains('active')) box.classList.remove('active');
 });
 
-async function eseguiEsportazione_(sez, formato, righe, totale, filtri, box) {
+async function eseguiEsportazione_(sez, formato, righe, totale, filtri, box, parti) {
     if (esportaVistaInCorso_) return;
     esportaVistaInCorso_ = true;
     const stato = box.querySelector('.esporta-stato');
@@ -281,7 +326,7 @@ async function eseguiEsportazione_(sez, formato, righe, totale, filtri, box) {
     const scrivi = function(t) { stato.textContent = t; };
     const info = {
         sez: sez, conf: ESPORTA_SEZIONI_[sez], righe: righe, totale: totale, filtri: filtri,
-        ordine: ordineSezione_(sez), quando: new Date()
+        ordine: ordineSezione_(sez), quando: new Date(), parti: parti || []
     };
     try {
         if (formato === 'pdf') await esportaPdf_(info, scrivi);
@@ -305,7 +350,7 @@ async function eseguiEsportazione_(sez, formato, righe, totale, filtri, box) {
 function nomeFileEsporta_(info, est) {
     const d = info.quando;
     const due = function(n) { return String(n).padStart(2, '0'); };
-    return 'nerd-tracker_' + info.sez + '_' + d.getFullYear() + '-' + due(d.getMonth() + 1) + '-' + due(d.getDate()) + '.' + est;
+    return 'nerd-tracker_' + [info.sez].concat(info.parti || []).join('_') + '_' + d.getFullYear() + '-' + due(d.getMonth() + 1) + '-' + due(d.getDate()) + '.' + est;
 }
 
 function quandoTesto_(d) {

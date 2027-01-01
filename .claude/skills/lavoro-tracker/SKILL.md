@@ -44,7 +44,8 @@ Se una regola qui è in conflitto con una richiesta esplicita di Gabriele, vale 
 - **⬇️ Esporta di sezione** (Richiesta 79, `js/esporta-vista.js`): pulsante nella barra filtri di
   ogni lista; scarica PDF, Excel o TXT delle righe mostrate. Ogni `render*` di lista scrive
   `listeEsportabili_.<sezione> = filtered` dopo aver filtrato e ordinato; le colonne stanno in
-  `ESPORTA_SEZIONI_`. **Una sezione nuova o una colonna nuova va aggiunta anche lì.** jsPDF,
+  `ESPORTA_SEZIONI_`. **Una sezione nuova o una colonna nuova va aggiunta anche lì.** Una sezione con più elenchi
+  insieme usa il campo `scelte` per far scegliere quali esportare (Richiesta 98, Film). jsPDF,
   AutoTable e SheetJS si caricano solo al primo uso, versioni fisse con `integrity`: per
   aggiornarle ricalcola l'hash (`openssl dgst -sha384 -binary file | openssl base64 -A`).
   Copertine scaricate con `cache: 'no-cache'` (la copia in cache delle `<img>` non ha CORS).
